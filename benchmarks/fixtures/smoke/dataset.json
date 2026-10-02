@@ -1,0 +1,108 @@
+{
+  "id": "deterministic-smoke-v1",
+  "version": "1.0.0",
+  "description": "Curated synthetic TS snippets; expected labels assigned independently of analyzer output. No live credentials.",
+  "provenance": "synthetic-manually-labeled",
+  "cases": [
+    {
+      "id": "case-01",
+      "source": "// synthetic fixture\nconsole.log(value);",
+      "path": "src/case-01.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-01-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-01.ts",
+          "side": "target",
+          "range": {
+            "startLine": 2,
+            "endLine": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-03",
+      "source": "debugger;",
+      "path": "src/case-03.ts",
+      "side": "base",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-03-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-03.ts",
+          "side": "base",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-11",
+      "source": "// synthetic fixture\neval(input);",
+      "path": "src/case-11.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-11-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-11.ts",
+          "side": "target",
+          "range": {
+            "startLine": 2,
+            "endLine": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-17",
+      "source": "const apiKey = 'sk-q7W9e2R4t6Y8u1I3o5P0a2S4';",
+      "path": "src/case-17.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-17-label",
+          "version": "1.0.0",
+          "ruleId": "secret-rule",
+          "category": "deterministic",
+          "path": "src/case-17.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-21",
+      "source": "// console.log(value);",
+      "path": "src/case-21.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-28",
+      "source": "const apiKey = 'sk-placeholder-test';",
+      "path": "src/case-28.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    }
+  ]
+}

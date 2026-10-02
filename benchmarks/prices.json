@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "effectiveDate": "2026-09-27",
+  "currency": "USD",
+  "model": "none/deterministic",
+  "source": "Local rules make no model calls. These zero rates are not a hosted-provider price claim.",
+  "perMillion": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0
+  }
+}

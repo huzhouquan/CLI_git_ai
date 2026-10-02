@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aigit",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "debug-rule",
+              "shortDescription": {
+                "text": "aigit rule: debug-rule"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "debug-rule",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Debug output\nRemove leftover debug output."
+          },
+          "partialFingerprints": {
+            "primaryLocationLineHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "aigitFingerprint/v1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/example.ts",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 2,
+                  "endLine": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "source": "deterministic",
+            "severity": "warning",
+            "confidence": 1,
+            "tags": []
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": []
+        }
+      ],
+      "properties": {
+        "coverage": {
+          "totalFiles": 1,
+          "analyzedFiles": 1,
+          "totalChangedLines": 1,
+          "analyzedChangedLines": 1,
+          "skippedFiles": [],
+          "complete": true
+        },
+        "gateStatus": "pass",
+        "degradation": false,
+        "diagnostics": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "repetitions": 1,
+  "warmups": 0,
+  "toleranceLines": 0,
+  "timeoutMs": 10000,
+  "analyzer": "deterministic",
+  "model": "none/deterministic",
+  "temperature": null,
+  "seed": 0,
+  "cacheState": "fresh-process-per-case"
+}

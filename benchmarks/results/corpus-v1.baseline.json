@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "datasetId": "deterministic-corpus-v1",
+  "datasetVersion": "1.0.0",
+  "configVersion": "1.0.0",
+  "minPrecision": 0.95,
+  "minRecall": 0.95,
+  "minCoverage": 1,
+  "maxFailureRate": 0,
+  "maxP95Ms": 10000
+}

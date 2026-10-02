@@ -1,0 +1,2278 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "id": "deterministic-corpus-v1",
+    "version": "1.0.0",
+    "sha256": "7a9a56bb73d5f86343953848a2e6edc361423014c1b7dd505664373d7dbd88d3",
+    "cases": 30,
+    "negativeCases": 10
+  },
+  "config": {
+    "version": "1.0.0",
+    "repetitions": 1,
+    "warmups": 0,
+    "toleranceLines": 0,
+    "timeoutMs": 10000,
+    "analyzer": "deterministic",
+    "model": "none/deterministic",
+    "temperature": null,
+    "seed": 0,
+    "cacheState": "fresh-process-per-case"
+  },
+  "configSha256": "f7aeb5966f6920dec789d80a9a37ad85fd0d519604335256f15bf006dac959c4",
+  "priceTable": {
+    "version": "1.0.0",
+    "effectiveDate": "2026-09-27",
+    "currency": "USD",
+    "model": "none/deterministic",
+    "source": "Local rules make no model calls. These zero rates are not a hosted-provider price claim.",
+    "perMillion": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0
+    }
+  },
+  "environment": {
+    "node": "v24.18.0",
+    "os": "win32 10.0.22631",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 9 7940HX with Radeon Graphics        ",
+    "logicalCpus": 32,
+    "memoryBytes": 16340426752,
+    "toolVersion": "0.1.0",
+    "sourceSha256": "dd368ffc2f8924cb2535db9c54c7790ac5ea6fcd4bcd90faa8f8e82bfc9e8862",
+    "tsxVersion": "4.23.15",
+    "treeSitterVersion": "0.27.0"
+  },
+  "generatedAt": "2026-09-27T04:40:47.801Z",
+  "offline": true,
+  "samples": [
+    {
+      "caseId": "case-01",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 291.0949,
+      "status": "success",
+      "reason": null,
+      "changedLines": 2,
+      "analyzedChangedLines": 2,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-02",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 282.1282,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-03",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 281.4069999999999,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-04",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 281.13520000000017,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-05",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 282.9217000000001,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-06",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 278.8040000000001,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-07",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 277.33640000000014,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-08",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 281.9308000000001,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-09",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 281.56200000000035,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-10",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 277.9852999999998,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-11",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 274.04280000000017,
+      "status": "success",
+      "reason": null,
+      "changedLines": 2,
+      "analyzedChangedLines": 2,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-12",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 274.9721000000004,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-13",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 272.4834000000001,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-14",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 272.2034999999996,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-15",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 276.8575000000001,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-16",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 280.0433000000003,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-17",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 279.45920000000024,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-18",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 276.39509999999973,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-19",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 285.02189999999973,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-20",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 278.1800999999996,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": 1,
+          "reason": null
+        },
+        "recall": {
+          "value": 1,
+          "reason": null
+        },
+        "falseDiscoveryRate": {
+          "value": 0,
+          "reason": null
+        }
+      },
+      "byCategory": {
+        "deterministic": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "value": 1,
+            "reason": null
+          },
+          "recall": {
+            "value": 1,
+            "reason": null
+          },
+          "falseDiscoveryRate": {
+            "value": 0,
+            "reason": null
+          }
+        }
+      },
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-21",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 271.27180000000044,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-22",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 272.71309999999994,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-23",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 274.27989999999954,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-24",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 272.83489999999983,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-25",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 269.41719999999987,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-26",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 271.3163000000004,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-27",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 270.23219999999947,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-28",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 272.9319999999998,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-29",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 272.09990000000016,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    },
+    {
+      "caseId": "case-30",
+      "repetition": 0,
+      "warmup": false,
+      "durationMs": 274.7032999999992,
+      "status": "success",
+      "reason": null,
+      "changedLines": 1,
+      "analyzedChangedLines": 1,
+      "quality": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": {
+          "value": null,
+          "reason": "no-predictions"
+        },
+        "recall": {
+          "value": null,
+          "reason": "no-positive-labels"
+        },
+        "falseDiscoveryRate": {
+          "value": null,
+          "reason": "no-predictions"
+        }
+      },
+      "byCategory": {},
+      "attempts": [
+        {
+          "kind": "initial",
+          "usage": {
+            "source": "not-applicable",
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0
+          }
+        }
+      ],
+      "accounting": {
+        "sources": ["not-applicable"],
+        "estimated": false,
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "total": 0,
+        "retryTokens": 0,
+        "cost": 0,
+        "retryCost": 0,
+        "costPerThousandChangedLines": {
+          "value": 0,
+          "reason": null
+        },
+        "currency": "USD",
+        "missingReason": null
+      }
+    }
+  ],
+  "quality": {
+    "tp": 20,
+    "fp": 0,
+    "fn": 0,
+    "precision": {
+      "value": 1,
+      "reason": null
+    },
+    "recall": {
+      "value": 1,
+      "reason": null
+    },
+    "falseDiscoveryRate": {
+      "value": 0,
+      "reason": null
+    }
+  },
+  "byCategory": {
+    "deterministic": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "precision": {
+        "value": 1,
+        "reason": null
+      },
+      "recall": {
+        "value": 1,
+        "reason": null
+      },
+      "falseDiscoveryRate": {
+        "value": 0,
+        "reason": null
+      }
+    }
+  },
+  "byAnalyzer": {
+    "deterministic": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "precision": {
+        "value": 1,
+        "reason": null
+      },
+      "recall": {
+        "value": 1,
+        "reason": null
+      },
+      "falseDiscoveryRate": {
+        "value": 0,
+        "reason": null
+      }
+    }
+  },
+  "latency": {
+    "all": {
+      "count": 30,
+      "meanMs": {
+        "value": 276.92550000000006,
+        "reason": null
+      },
+      "p95Ms": {
+        "value": 285.02189999999973,
+        "reason": null
+      }
+    },
+    "success": {
+      "count": 30,
+      "meanMs": {
+        "value": 276.92550000000006,
+        "reason": null
+      },
+      "p95Ms": {
+        "value": 285.02189999999973,
+        "reason": null
+      }
+    },
+    "failed": {
+      "count": 0,
+      "meanMs": {
+        "value": null,
+        "reason": "no-samples"
+      },
+      "p95Ms": {
+        "value": null,
+        "reason": "no-samples"
+      }
+    },
+    "timeout": {
+      "count": 0,
+      "meanMs": {
+        "value": null,
+        "reason": "no-samples"
+      },
+      "p95Ms": {
+        "value": null,
+        "reason": "no-samples"
+      }
+    },
+    "truncated": {
+      "count": 0,
+      "meanMs": {
+        "value": null,
+        "reason": "no-samples"
+      },
+      "p95Ms": {
+        "value": null,
+        "reason": "no-samples"
+      }
+    },
+    "warmup": {
+      "count": 0,
+      "meanMs": {
+        "value": null,
+        "reason": "no-samples"
+      },
+      "p95Ms": {
+        "value": null,
+        "reason": "no-samples"
+      }
+    }
+  },
+  "failureRate": {
+    "value": 0,
+    "reason": null
+  },
+  "coverage": {
+    "value": 1,
+    "reason": null
+  },
+  "accounting": {
+    "sources": ["not-applicable"],
+    "estimated": false,
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "total": 0,
+    "retryTokens": 0,
+    "cost": 0,
+    "retryCost": 0,
+    "costPerThousandChangedLines": {
+      "value": 0,
+      "reason": null
+    },
+    "currency": "USD",
+    "missingReason": null
+  },
+  "warmupAccounting": {
+    "sources": [],
+    "estimated": false,
+    "input": null,
+    "output": null,
+    "cacheRead": null,
+    "total": null,
+    "retryTokens": null,
+    "cost": null,
+    "retryCost": null,
+    "costPerThousandChangedLines": {
+      "value": null,
+      "reason": "missing-usage"
+    },
+    "currency": "USD",
+    "missingReason": "missing-usage"
+  },
+  "totalAccounting": {
+    "sources": ["not-applicable"],
+    "estimated": false,
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "total": 0,
+    "retryTokens": 0,
+    "cost": 0,
+    "retryCost": 0,
+    "costPerThousandChangedLines": {
+      "value": 0,
+      "reason": null
+    },
+    "currency": "USD",
+    "missingReason": null
+  },
+  "baseline": {
+    "version": "1.0.0",
+    "passed": true,
+    "violations": []
+  }
+}

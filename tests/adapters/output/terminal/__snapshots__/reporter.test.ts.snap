@@ -1,0 +1,111 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TerminalReporter > colors critical on TTY only 1`] = `
+"[31mGATE BLOCK[39m
+Coverage: 1/1 files; 1/1 changed lines; complete
+Findings: 1; blocking: 1
+
+[1msrc/中文 100%.ts [target][22m
+────────────────────────────────────────────────────────────
+[1m[35mCRITICAL L2 | debug-rule[39m[22m
+[1m遗留调试输出[22m
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+"
+`;
+
+exports[`TerminalReporter > colors error on TTY only 1`] = `
+"[31mGATE BLOCK[39m
+Coverage: 1/1 files; 1/1 changed lines; complete
+Findings: 1; blocking: 1
+
+[1msrc/中文 100%.ts [target][22m
+────────────────────────────────────────────────────────────
+[31mERROR L2 | debug-rule[39m
+[1m遗留调试输出[22m
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+"
+`;
+
+exports[`TerminalReporter > colors info on TTY only 1`] = `
+"[32mGATE PASS[39m
+Coverage: 1/1 files; 1/1 changed lines; complete
+Findings: 1; blocking: 0
+
+[1msrc/中文 100%.ts [target][22m
+────────────────────────────────────────────────────────────
+[36mINFO L2 | debug-rule[39m
+[1m遗留调试输出[22m
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+"
+`;
+
+exports[`TerminalReporter > colors warning on TTY only 1`] = `
+"[32mGATE PASS[39m
+Coverage: 1/1 files; 1/1 changed lines; complete
+Findings: 1; blocking: 0
+
+[1msrc/中文 100%.ts [target][22m
+────────────────────────────────────────────────────────────
+[33mWARNING L2 | debug-rule[39m
+[1m遗留调试输出[22m
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+"
+`;
+
+exports[`TerminalReporter > renders a grouped Chinese finding card with target-only diff anchor 1`] = `
+"GATE PASS
+Coverage: 1/1 files; 1/1 changed lines; complete
+Findings: 1; blocking: 0
+
+src/中文 100%.ts [target]
+────────────────────────────────────────────────────────────
+WARNING L2 | debug-rule
+遗留调试输出
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+    1 | function run() {
+> + 2 |   console.log('中文');
+    3 | }
+"
+`;
+
+exports[`TerminalReporter > renders empty findings and skipped coverage reasons 1`] = `
+"GATE PASS
+Coverage: 0/1 files; 0/1 changed lines; incomplete
+Findings: 0; blocking: 0
+Skipped big.ts: over-budget
+No findings.
+"
+`;
+
+exports[`TerminalReporter > renders file-level and global findings without fabricated lines 1`] = `
+"GATE PASS
+Coverage: 1/1 files; 1/1 changed lines; complete
+Findings: 2; blocking: 0
+
+a.ts [target]
+────────────────────────────────────────────────────────────
+WARNING file-level | debug-rule
+遗留调试输出
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+
+Global findings
+────────────────────────────────────────────────────────────
+WARNING global | debug-rule
+遗留调试输出
+请移除调试调用，避免泄漏运行数据。
+Evidence: console debugging call
+Fix: Remove console.log
+"
+`;

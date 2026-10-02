@@ -1,0 +1,18 @@
+{
+  "policy": {
+    "minSeverityToBlock": "error",
+    "minConfidenceToBlock": 0.8,
+    "coveragePolicy": {
+      "requireFullCoverage": false,
+      "onDegradation": "fail-open"
+    }
+  },
+  "semantic": {
+    "enabled": true,
+    "model": "glm-4-flash",
+    "baseURL": "https://open.bigmodel.cn/api/paas/v4",
+    "timeoutMs": 30000,
+    "maxRetries": 0,
+    "maxCompletionTokens": 1024
+  }
+}

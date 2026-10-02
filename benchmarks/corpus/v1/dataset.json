@@ -1,0 +1,508 @@
+{
+  "id": "deterministic-corpus-v1",
+  "version": "1.0.0",
+  "description": "Curated synthetic TS snippets; expected labels assigned independently of analyzer output. No live credentials.",
+  "provenance": "synthetic-manually-labeled",
+  "cases": [
+    {
+      "id": "case-01",
+      "source": "// synthetic fixture\nconsole.log(value);",
+      "path": "src/case-01.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-01-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-01.ts",
+          "side": "target",
+          "range": {
+            "startLine": 2,
+            "endLine": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-02",
+      "source": "console.debug(value);",
+      "path": "src/case-02.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-02-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-02.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-03",
+      "source": "debugger;",
+      "path": "src/case-03.ts",
+      "side": "base",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-03-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-03.ts",
+          "side": "base",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-04",
+      "source": "// TODO: remove",
+      "path": "src/case-04.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-04-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-04.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-05",
+      "source": "/* FIXME: fix */",
+      "path": "src/case-05.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-05-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-05.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-06",
+      "source": "// HACK: replace",
+      "path": "src/case-06.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-06-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-06.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-07",
+      "source": "console.warn(value);",
+      "path": "src/case-07.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-07-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-07.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-08",
+      "source": "console.error(value);",
+      "path": "src/case-08.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-08-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-08.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-09",
+      "source": "console.info(value);",
+      "path": "src/case-09.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-09-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-09.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-10",
+      "source": "console.trace(value);",
+      "path": "src/case-10.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-10-label",
+          "version": "1.0.0",
+          "ruleId": "debug-rule",
+          "category": "deterministic",
+          "path": "src/case-10.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-11",
+      "source": "// synthetic fixture\neval(input);",
+      "path": "src/case-11.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-11-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-11.ts",
+          "side": "target",
+          "range": {
+            "startLine": 2,
+            "endLine": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-12",
+      "source": "new Function(input);",
+      "path": "src/case-12.ts",
+      "side": "base",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-12-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-12.ts",
+          "side": "base",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-13",
+      "source": "Function(input);",
+      "path": "src/case-13.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-13-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-13.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-14",
+      "source": "function run() { eval(input); }",
+      "path": "src/case-14.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-14-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-14.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-15",
+      "source": "const fn = new Function(\"return 1\");",
+      "path": "src/case-15.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-15-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-15.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-16",
+      "source": "const fn = Function(\"return 1\");",
+      "path": "src/case-16.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-16-label",
+          "version": "1.0.0",
+          "ruleId": "dangerous-api-rule",
+          "category": "deterministic",
+          "path": "src/case-16.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-17",
+      "source": "const apiKey = 'sk-q7W9e2R4t6Y8u1I3o5P0a2S4';",
+      "path": "src/case-17.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-17-label",
+          "version": "1.0.0",
+          "ruleId": "secret-rule",
+          "category": "deterministic",
+          "path": "src/case-17.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-18",
+      "source": "const token = 'a7B9c2D4e6F8g1H3i5J0k2L4';",
+      "path": "src/case-18.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-18-label",
+          "version": "1.0.0",
+          "ruleId": "secret-rule",
+          "category": "deterministic",
+          "path": "src/case-18.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-19",
+      "source": "const key = '-----BEGIN PRIVATE KEY-----';",
+      "path": "src/case-19.ts",
+      "side": "base",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-19-label",
+          "version": "1.0.0",
+          "ruleId": "secret-rule",
+          "category": "deterministic",
+          "path": "src/case-19.ts",
+          "side": "base",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-20",
+      "source": "const key = '-----BEGIN RSA PRIVATE KEY-----';",
+      "path": "src/case-20.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": [
+        {
+          "id": "case-20-label",
+          "version": "1.0.0",
+          "ruleId": "secret-rule",
+          "category": "deterministic",
+          "path": "src/case-20.ts",
+          "side": "target",
+          "range": {
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-21",
+      "source": "// console.log(value);",
+      "path": "src/case-21.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-22",
+      "source": "const text = 'console.log(value)';",
+      "path": "src/case-22.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-23",
+      "source": "const text = 'TODO: description';",
+      "path": "src/case-23.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-24",
+      "source": "const TODO = 1;",
+      "path": "src/case-24.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-25",
+      "source": "const text = 'eval(input)';",
+      "path": "src/case-25.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-26",
+      "source": "const ref = eval;",
+      "path": "src/case-26.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-27",
+      "source": "// new Function(input);",
+      "path": "src/case-27.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-28",
+      "source": "const apiKey = 'sk-placeholder-test';",
+      "path": "src/case-28.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-29",
+      "source": "const token = 'your-api-key-here';",
+      "path": "src/case-29.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    },
+    {
+      "id": "case-30",
+      "source": "const token = '00000000';",
+      "path": "src/case-30.ts",
+      "side": "target",
+      "annotation": "complete",
+      "labels": []
+    }
+  ]
+}

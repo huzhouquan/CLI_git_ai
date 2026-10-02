@@ -1,0 +1,190 @@
+name: AI Gatekeeper
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: aigit-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  review-trusted:
+    if: github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      exit_code: ${{ steps.review.outputs.exit_code }}
+      report_exists: ${{ steps.review.outputs.report_exists }}
+    steps:
+      # Build only the already-trusted base tool, never PR scripts/config/dependencies.
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-data
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.30.3 --ignore-scripts
+      - name: Trusted pnpm store cache
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ${{ runner.temp }}/aigit-pnpm-store
+          key: aigit-trusted-${{ runner.os }}-node22-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Build trusted tool
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/aigit-pnpm-store"
+          pnpm run build
+      - name: Review immutable PR commits
+        id: review
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OPENAI_API_KEY: ${{ vars.AIGIT_ENABLE_SEMANTIC == 'true' && secrets.OPENAI_API_KEY || '' }}
+          NO_COLOR: '1'
+        run: |
+          set +e
+          node dist/app/cli/main.js review --base "$BASE_SHA" --head "$HEAD_SHA" --cwd pr-data --config config/ci-review.json --format sarif > "$RUNNER_TEMP/aigit-report.sarif"
+          code=$?
+          set -e
+          case "$code" in 0|1|2) ;; *) code=2 ;; esac
+          printf 'exit_code=%s\n' "$code" >> "$GITHUB_OUTPUT"
+          printf 'aigit gate exit code: %s (0=pass, 1=block, 2=tool error)\n' "$code" >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$RUNNER_TEMP/aigit-report.sarif" ]; then
+            printf 'report_exists=true\n' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Retain local SARIF regardless of gate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aigit-trusted-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/aigit-report.sarif
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Explain optional upload
+        if: always() && vars.AIGIT_UPLOAD_SARIF != 'true'
+        run: echo 'Code Scanning upload disabled; SARIF retained as an artifact. Enable AIGIT_UPLOAD_SARIF after checking repository support and permissions.' >> "$GITHUB_STEP_SUMMARY"
+
+  review-readonly:
+    if: github.event.pull_request.head.repo.id != github.event.pull_request.base.repo.id || github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      exit_code: ${{ steps.review.outputs.exit_code }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # PR checkout is data only: no install/build/custom hooks in this directory.
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-data
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.30.3 --ignore-scripts
+      # Deliberately no restore/save cache on the untrusted path.
+      - name: Build trusted tool without shared cache
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/aigit-fork-store"
+          pnpm run build
+      - name: Deterministic review with semantic skip coverage
+        id: review
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NO_COLOR: '1'
+        run: |
+          set +e
+          node dist/app/cli/main.js review --base "$BASE_SHA" --head "$HEAD_SHA" --cwd pr-data --config config/ci-review.json --format sarif > "$RUNNER_TEMP/aigit-report.sarif"
+          code=$?
+          set -e
+          case "$code" in 0|1|2) ;; *) code=2 ;; esac
+          printf 'exit_code=%s\n' "$code" >> "$GITHUB_OUTPUT"
+          printf 'aigit gate exit code: %s (0=pass, 1=block, 2=tool error)\n' "$code" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Read-only review: semantic analysis skipped; Coverage is recorded in SARIF. No Code Scanning write permission requested.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain read-only SARIF regardless of gate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aigit-readonly-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/aigit-report.sarif
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish-sarif:
+    needs: [review-trusted]
+    if: always() && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && vars.AIGIT_UPLOAD_SARIF == 'true' && needs.review-trusted.outputs.report_exists == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      # Same run + attempt, named artifact only. No checkout or artifact code execution.
+      - id: download
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: aigit-trusted-${{ github.run_id }}-${{ github.run_attempt }}
+          path: report
+      - id: upload
+        if: always() && steps.download.outcome == 'success'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          sarif_file: report/aigit-report.sarif
+          category: aigit-pr
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          sha: ${{ github.event.pull_request.head.sha }}
+      - name: Explain unavailable upload
+        if: always() && steps.upload.outcome != 'success'
+        run: echo 'SARIF upload unavailable (check Code Scanning support and permissions). Artifact retained; the original gate code is restored by the gate job.' >> "$GITHUB_STEP_SUMMARY"
+
+  gate:
+    name: aigit gate
+    needs: [review-trusted, review-readonly, publish-sarif]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Restore original exit code after publication
+        env:
+          TRUSTED_CODE: ${{ needs.review-trusted.outputs.exit_code }}
+          READONLY_CODE: ${{ needs.review-readonly.outputs.exit_code }}
+          TRUSTED_RESULT: ${{ needs.review-trusted.result }}
+          READONLY_RESULT: ${{ needs.review-readonly.result }}
+        run: |
+          code="${TRUSTED_CODE:-${READONLY_CODE:-2}}"
+          if [ "$TRUSTED_RESULT" = failure ] || [ "$TRUSTED_RESULT" = cancelled ] || [ "$READONLY_RESULT" = failure ] || [ "$READONLY_RESULT" = cancelled ]; then
+            code=2
+          fi
+          case "$code" in 0|1|2) ;; *) code=2 ;; esac
+          printf 'Final aigit exit code: %s\n' "$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
