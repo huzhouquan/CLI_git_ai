@@ -78,6 +78,55 @@ afterEach(async () => {
 
 describe("built CLI policy gate", () => {
   it.each([
+    ["return eval(userInput);", 1],
+    ["return 2;", 0],
+  ] as const)(
+    "keeps a healthy changed function reliable beside an unchanged syntax error: %s",
+    async (replacement, code) => {
+      const base =
+        "function broken() {\n  const = ;\n}\n\nfunction valid() {\n  return 1;\n}\n";
+      const cwd = await repository(base);
+      await git(cwd, [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "base",
+      ]);
+      await writeFile(
+        join(cwd, "中文 %.ts"),
+        base.replace("return 1;", replacement),
+      );
+      await git(cwd, ["add", "中文 %.ts"]);
+      for (const format of ["text", "json", "sarif"]) {
+        const output = await run(cwd, format);
+        expect(output.exitCode, output.stderr).toBe(code);
+        expect(output.stderr).toBe("");
+        if (format === "json") {
+          const result = ReviewResultSchema.parse(JSON.parse(output.stdout));
+          expect(result.coverage.complete).toBe(true);
+          expect(result.diagnostics).toEqual([]);
+          if (code === 1)
+            expect(result.findings).toEqual([
+              expect.objectContaining({
+                ruleId: "dangerous-api-rule",
+                confidence: 1,
+                location: expect.objectContaining({
+                  range: { startLine: 6, endLine: 6 },
+                }),
+              }),
+            ]);
+          else expect(result.findings).toEqual([]);
+        } else if (format === "sarif")
+          expect(validate(JSON.parse(output.stdout))).toBe(true);
+      }
+    },
+    15000,
+  );
+
+  it.each([
     ["pass", "export const clean = 1;", 0],
     ["block", "eval(userInput);", 1],
   ] as const)(
@@ -154,6 +203,54 @@ describe("built CLI policy gate", () => {
     expect(result.exitCode, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout).coverage.complete).toBe(true);
   });
+  it("redacts a mock model's ordinary finding using an unchanged source credential in every format", async () => {
+    const secret = "Q7w9E2r4T6y8U1i3O5p0A2s4";
+    const base = `const api_key = "${secret}";\nexport function run() {\n  return api_key + 1;\n}\n`;
+    const cwd = await repository(base);
+    await git(cwd, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-qm",
+      "base",
+    ]);
+    await writeFile(join(cwd, "中文 %.ts"), base.replace("+ 1", "+ 2"));
+    await git(cwd, ["add", "中文 %.ts"]);
+    const path = await config(cwd, { semantic: { enabled: true } });
+    const hook = await preload(
+      cwd,
+      `globalThis.fetch = async (_url, options) => {
+        const request = JSON.parse(options.body);
+        const unit = JSON.parse(request.messages.find(m => m.role === 'user').content).units[0];
+        const finding = {
+          id: 'mock-only', fingerprint: 'mock-only', source: 'llm',
+          ruleId: 'logic-return', category: 'correctness', severity: 'error', confidence: 1,
+          title: 'Incorrect value ${secret}', message: 'Value ${secret} changes behavior.',
+          evidence: ['Observed ${secret}'], remediation: 'Replace ${secret}', tags: ['value:${secret}'],
+          location: {path: unit.path, side: unit.primarySide, range: unit.changedRanges[0]}, reviewUnitId: unit.id
+        };
+        return new Response(JSON.stringify({choices: [{finish_reason: 'stop', message: {role: 'assistant', content: JSON.stringify([finding])}}]}), {status: 200});
+      };`,
+    );
+    for (const format of ["text", "json", "sarif"]) {
+      const output = await run(cwd, format, ["--config", path], hook);
+      expect(output.exitCode, output.stderr).toBe(1);
+      expect(output.stdout).not.toContain(secret);
+      expect(output.stderr).not.toContain(secret);
+      expect(output.stdout).toContain("[REDACTED]");
+      if (format === "json") {
+        const result = ReviewResultSchema.parse(JSON.parse(output.stdout));
+        expect(result.coverage.complete).toBe(true);
+        expect(result.findings).toEqual([
+          expect.objectContaining({ ruleId: "logic-return", source: "llm" }),
+        ]);
+      } else if (format === "sarif")
+        expect(validate(JSON.parse(output.stdout))).toBe(true);
+    }
+  }, 15000);
+
   it("authentication hard failure outranks existing local blockers and fail-open in every format", async () => {
     const cwd = await repository("eval(userInput);");
     expect((await run(cwd, "json")).exitCode).toBe(1);

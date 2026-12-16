@@ -44,7 +44,7 @@ export async function emitReviewReport(
   );
   const payload =
     format === "sarif"
-      ? new SarifReporter({ knownSecrets }).render(result)
+      ? new SarifReporter({ knownSecrets }).render(result, changes)
       : format === "json"
         ? `${JSON.stringify(safeTree(result, safety))}\n`
         : new TerminalReporter({ stdout, stderr, knownSecrets }).render(

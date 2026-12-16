@@ -1,14 +1,14 @@
 # 本地输出报告器（4.4）
 
-统一入口：`src/adapters/output/index.ts`。输入为 schema 验证通过的 ReviewResult；终端可额外传入 FileChange[] 以展示已采集的 diff，不读取工作区。reporter 不重新计算 Policy、不改变门禁、不调用外部 API。CLI 的 text/json/sarif 接线和退出码属于 4.5。
+统一入口：`src/adapters/output/index.ts`。输入为 schema 验证通过的 ReviewResult；终端与 SARIF 可额外传入 FileChange[] 发现源码敏感值，终端也用它展示已采集的 diff，不读取工作区。reporter 不重新计算 Policy、不改变门禁、不调用外部 API。CLI 的 text/json/sarif 接线和退出码属于 4.5。
 
 ```ts
 const terminal = new TerminalReporter({ stdout, stderr });
 terminal.progress("Rendering report..."); // stderr
 terminal.write(reviewResult, { format: "text", changes: fileChanges });
-terminal.write(reviewResult, { format: "json" }); // 仅 JSON 到 stdout
+terminal.write(reviewResult, { format: "json", changes: fileChanges }); // 仅 JSON 到 stdout
 const sarif = new SarifReporter({ version: "0.1.0", knownSecrets: [] });
-const json = sarif.render(reviewResult); // 返回完整 JSON；调用方负责写出
+const json = sarif.render(reviewResult, fileChanges); // 返回完整 JSON；调用方负责写出
 ```
 
 ## 终端
@@ -44,6 +44,8 @@ GitHub 当前仅使用 `primaryLocationLineHash`；这里承接 4.2 身份哈希
 ## 输出脱敏
 
 在所有文本字段上预扫描并全局替换识别出的 AWS、OpenAI/通用 sk、GitHub、Slack、JWT、Bearer、凭据赋值与私钥头部/正文，替换为 `[REDACTED]`；合并文本扫描支持跨 evidence/diff 行的 PEM。调用方可通过 knownSecrets 提供任意供应商或不透明密钥，已知密钥也会在路径、tags、诊断中遮蔽。删除 ANSI/OSC、C0/C1 与 bidi 控制字符，再由 reporter 添加可信颜色。
+
+CLI 的所有正常输出格式均纳入 FileChange 的 base/target 快照和 hunk 发现敏感值；模型在普通问题描述中引用其裸值时也会脱敏。直接使用终端/SARIF Reporter 的调用方应传入已有的 fileChanges，或通过 knownSecrets 提供已识别值。SARIF 的第二个参数可省略以兼容已有调用，但未提供源码或已知值时无法识别仅出现在普通消息中的不透明凭据。
 
 报告器无法仅凭任意自然语言判断每段短字符串是否为秘密：未识别的私有凭据格式应作为 knownSecrets 显式传入；这层防护不替代输入采集时的密钥管理。测试使用不可用合成样本，检查整个输出不含命中密钥明文。
 

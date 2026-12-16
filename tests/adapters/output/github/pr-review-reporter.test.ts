@@ -6,7 +6,13 @@ import {
   githubReviewArtifactDigest,
   type TrustedReviewContext,
 } from "../../../../src/adapters/output/github/index.js";
-import { change, finding, review, syntheticKey } from "../fixtures.js";
+import {
+  change,
+  finding,
+  review,
+  sourceSecretFixture,
+  syntheticKey,
+} from "../fixtures.js";
 
 const binding = {
   repository: "owner/repo",
@@ -43,6 +49,44 @@ function setup() {
   return { artifact, context, client, summary, reporter };
 }
 describe("GitHubPRReviewReporter (offline)", () => {
+  it.each(["posted", "fallback"] as const)(
+    "redacts source-discovered secrets in %s reviews using only a mock client",
+    async (mode) => {
+      const { secret, result, changes } = sourceSecretFixture();
+      const artifact = createGitHubReviewArtifact(
+        result.findings,
+        result.decision,
+        binding,
+      );
+      const { context, client, summary } = setup();
+      context.expectedArtifactDigest = githubReviewArtifactDigest(artifact);
+      context.gateDecision = result.decision;
+      context.changes = changes;
+      context.canWrite = mode === "posted";
+      const reporter = new GitHubPRReviewReporter({
+        client,
+        summary,
+        token: "dummy-offline-token",
+      });
+      const report = await reporter.report(artifact, context);
+      expect(report.status).toBe(mode);
+      expect(report.gateDecision).toBe(result.decision);
+      expect(report.summary).toContain("&#91;REDACTED&#93;");
+      expect(JSON.stringify(report)).not.toContain(secret);
+      expect(JSON.stringify(summary.mock.calls)).not.toContain(secret);
+      if (mode === "posted") {
+        expect(client.createReview).toHaveBeenCalledOnce();
+        const payload = client.createReview.mock.calls[0][1];
+        expect(payload.comments).toHaveLength(1);
+        expect(JSON.stringify(payload)).not.toContain(secret);
+        expect(payload.comments[0].body).toContain("&#91;REDACTED&#93;");
+      } else {
+        expect(client.getHead).not.toHaveBeenCalled();
+        expect(client.createReview).not.toHaveBeenCalled();
+      }
+    },
+  );
+
   it("submits a commit-bound COMMENT with RIGHT changed-line coordinates", async () => {
     const { reporter, artifact, context, client } = setup();
     const before = JSON.stringify(context.gateDecision);

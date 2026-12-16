@@ -283,9 +283,8 @@ export class ReviewUnitBuilder {
         changedRanges: scope.changedRanges,
         context,
         syntax:
-          !scope.fallbackReason &&
-          tree?.ruleSyntaxVersion === 1 &&
-          tree.nodes.every((node) => !node.hasError)
+          // The locator validates this scope; errors elsewhere must not discard its AST.
+          !scope.fallbackReason && tree?.ruleSyntaxVersion === 1
             ? tree.nodes.flatMap((node) => {
                 if (!node.ruleSyntax || !encloses(scope.range, node.range))
                   return [];

@@ -3,10 +3,30 @@ import {
   escapeWorkflowCommand,
   GitHubAnnotationsReporter,
 } from "../../../../src/adapters/output/github/index.js";
-import { change, finding, review, syntheticKey } from "../fixtures.js";
+import {
+  change,
+  finding,
+  review,
+  sourceSecretFixture,
+  syntheticKey,
+} from "../fixtures.js";
 
 describe("GitHubAnnotationsReporter", () => {
   const reporter = new GitHubAnnotationsReporter();
+  it.each(["base", "target", "hunk"] as const)(
+    "redacts source-discovered secrets from %s in commands, summaries and presentation data",
+    (source) => {
+      const { secret, result, changes } = sourceSecretFixture(source);
+      const before = JSON.stringify({ result, changes });
+      const output = reporter.render(result.findings, result.decision, changes);
+      expect(output.commands).toHaveLength(1);
+      expect(output.commands[0]).toContain("[REDACTED]");
+      expect(output.summary).toContain("&#91;REDACTED&#93;");
+      expect(JSON.stringify(output)).not.toContain(secret);
+      expect(JSON.stringify({ result, changes })).toBe(before);
+    },
+  );
+
   it.each([
     ["critical", "error"],
     ["error", "error"],

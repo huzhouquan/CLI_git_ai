@@ -8,6 +8,7 @@
 - 成功记录只统计实际提交的 ContextBlock 范围与变更行集合的交集；ReviewUnit 重叠、重复 hunk、重复回调和多个分析层不增加去重总量。仅声明 changedRanges 而没有源码载荷不能算行覆盖。
 - `coverage` 严格满足既有 `AnalysisCoverageSchema`，可直接用于 `ReviewResult.coverage`。`analyzedFiles` 指至少接受一次有效分析的文件数，并非完整语义覆盖文件数。行/文件比例分母为零时返回 null。
 - 报告的 `files`、`layers` 区分 semantic / deterministic / fallback。fallback 可计入已分析总量，但不计为完整语义分析。裁剪即使覆盖所有变更行，`complete` 仍为 false。
+- 确定性分析缺失 `unit.syntax` 时实际使用词法扫描，即使 scope 没有 fallback 标记，也会记录 deterministic 层的 `parse-fallback`，不能报告 complete。空 syntax 数组表示有效 AST 未发现相关语法节点，不属于降级；语义层不因缺少规则语法数据单独降级。
 - `skippedFiles` 保留受影响文件/原因，允许部分分析文件同时出现在此处；`issues` 补充受影响的侧、去重行号和分析层级。未执行的部分明确记录 unreviewed。
 
 ## 调用顺序与状态

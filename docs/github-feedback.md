@@ -27,6 +27,11 @@ pass. The shared report sanitizer redacts credentials and removes ANSI/control
 sequences; Markdown text escapes HTML, formatting and mentions. Severity maps
 critical/error → error, warning → warning, info → notice.
 
+Secret discovery includes the supplied FileChange base/target snapshots and
+diff hunks. Opaque source credentials are redacted even when ordinary model
+findings quote their bare values; PR comments and local fallback summaries use
+the same sanitized presentation. No source is read from the worktree.
+
 Only target ranges consisting entirely of additions within one hunk receive
 inline anchors. Context lines, mixed ranges, base positions, file/global positions
 and paths changed by sanitization go to summary. `findings[].properties` and PR

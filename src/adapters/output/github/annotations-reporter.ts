@@ -43,7 +43,10 @@ export class GitHubAnnotationsReporter {
     const parsed = z.array(FindingSchema).parse(findings);
     const gate = GateDecisionSchema.parse(decision);
     const files = z.array(FileChangeSchema).parse(changes);
-    const safety = new ReportSafety(strings([parsed, gate]), knownSecrets);
+    const safety = new ReportSafety(
+      strings([parsed, gate, files]),
+      knownSecrets,
+    );
     // Retain CR for workflow encoding, while applying the shared secret/control sanitizer.
     const clean = (text: string) =>
       text

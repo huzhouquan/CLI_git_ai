@@ -85,3 +85,41 @@ export function change(): FileChange {
   };
 }
 export const syntheticKey = "sk-" + "q7W9e2R4t6Y8u1I3o5P0a2S4";
+
+/** Opaque synthetic value is discoverable only from its source assignment. */
+export function sourceSecretFixture(
+  source: "base" | "target" | "hunk" = "target",
+) {
+  const secret = "Q7w9E2r4T6y8U1i3O5p0A2s4";
+  const content = `const api_key = "${secret}";`;
+  const file = change();
+  if (source === "hunk") file.hunks[0].lines[2].content = content;
+  else
+    file[source] = {
+      content,
+      byteLength: Buffer.byteLength(content),
+      revisionId: "fixture",
+      encoding: "utf-8",
+      eol: "none",
+    };
+  const result = review([
+    finding({
+      source: "llm",
+      category: "correctness",
+      ruleId: "logic-return",
+      severity: "error",
+      title: `Incorrect value ${secret}`,
+      message: `Value ${secret} changes behavior.`,
+      evidence: [`Observed ${secret}`],
+      remediation: `Replace ${secret}`,
+      tags: [`value:${secret}`],
+    }),
+  ]);
+  result.diagnostics.push({
+    code: "source-note",
+    level: "warning",
+    message: `Observed ${secret}`,
+    path: null,
+  });
+  return { secret, changes: [file], result };
+}

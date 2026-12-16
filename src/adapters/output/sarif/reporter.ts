@@ -1,3 +1,4 @@
+import type { FileChange } from "../../../domain/file-change.js";
 import type { Finding } from "../../../domain/finding.js";
 import type { ReviewResult } from "../../../domain/review-result.js";
 import { compareFindings } from "../../../engine/findings/index.js";
@@ -35,10 +36,14 @@ export function repositoryUri(path: string): string {
 /** Local serialization only. No upload, checkout access, or API calls. */
 export class SarifReporter {
   constructor(private readonly options: SarifReporterOptions = {}) {}
-  render(input: ReviewResult): string {
+  render(input: ReviewResult, changes: readonly FileChange[] = []): string {
     const result = readResult(input);
     const safety = new ReportSafety(
-      [...strings(result), this.options.version ?? "0.1.0"],
+      [
+        ...strings(result),
+        ...strings(changes),
+        this.options.version ?? "0.1.0",
+      ],
       this.options.knownSecrets,
     );
     const findings = [...result.findings].sort(compareFindings);

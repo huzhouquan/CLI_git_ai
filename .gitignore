@@ -2,11 +2,10 @@ node_modules/
 .pnpm-store/
 dist/
 .tmp/
-coverage/
+/coverage/
 .env*
 !.env.example
 *.log
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
-.env

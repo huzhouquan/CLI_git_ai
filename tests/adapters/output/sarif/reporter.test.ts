@@ -4,7 +4,12 @@ import { Ajv } from "ajv";
 import { default as formatsModule } from "ajv-formats";
 import { describe, expect, it, vi } from "vitest";
 import { SarifReporter } from "../../../../src/adapters/output/sarif/reporter.js";
-import { finding, review, syntheticKey } from "../fixtures.js";
+import {
+  finding,
+  review,
+  sourceSecretFixture,
+  syntheticKey,
+} from "../fixtures.js";
 
 const ajv = new Ajv({ strict: false, allErrors: true });
 const addFormats = formatsModule as unknown as (ajv: Ajv) => void;
@@ -19,6 +24,20 @@ const validate = ajv.compile(schema);
 const reporter = new SarifReporter();
 
 describe("SarifReporter", () => {
+  it.each(["base", "target", "hunk"] as const)(
+    "redacts ordinary findings using secrets discovered in the %s source",
+    (source) => {
+      const { secret, result, changes } = sourceSecretFixture(source);
+      const output = reporter.render(result, changes);
+      expect(output).not.toContain(secret);
+      expect(output).toContain("[REDACTED]");
+      expect(
+        validate(JSON.parse(output)),
+        JSON.stringify(validate.errors),
+      ).toBe(true);
+    },
+  );
+
   it.each([
     "AKIAZ9Q7W5E3R1T8Y6U4",
     "ghp_Q7w9E2r4T6y8U1i3O5p0A2s4",

@@ -15,6 +15,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 const documentPaths = [
   "README.md",
+  "docs/getting-started.md",
   "docs/architecture.md",
   "docs/data-model.md",
   "docs/ci-integration.md",

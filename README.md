@@ -22,6 +22,8 @@ App 编排、Engine 纯策略、Ports 契约与 Adapters 外部能力各司其�
 
 ## 快速开始
 
+第一次使用请先阅读 [中文新手教程](docs/getting-started.md)：从环境准备开始，在独立练习仓库中体验阻断、修复和报告导出，再按需启用 AI。
+
 要求 Node.js >=22、Git、pnpm 10.30.3；源码开发先安装并构建 WASM 资源。
 
 ```sh
@@ -105,6 +107,7 @@ pnpm run benchmark -- --fixture benchmarks/corpus/v1 --output benchmarks/results
 
 ## 文档、验证与分发
 
+- [中文新手教程](docs/getting-started.md)
 - [架构](docs/architecture.md) · [数据契约](docs/data-model.md) · [CI 边界](docs/ci-integration.md) · [Benchmark 口径](docs/benchmark.md)
 - [3 分钟演示](docs/demo.md) · [面试答辩提纲](docs/interview.md) · [发布核验](docs/release.md)
 - [保存的基准结果](benchmarks/results/corpus-v1.json) · [许可证](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md)

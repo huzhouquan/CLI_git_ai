@@ -410,3 +410,28 @@ Windows PowerShell 等价命令应保持相同语义，不得依赖 Bash 专属�
 | 2026-09-21 | 创建全周期研发任务清单 | 固化五个里程碑、依赖边界、测试与验收规则 |
 | 2026-09-21 | 完成并验证 1.1 项目基线搭建 | 固定 Node 22+ / pnpm 10.30.3，使用 tsc、Vitest、Biome recommended 与 tsx，生成锁文件；其余任务保持未开始 |
 | 2026-09-21 | 完成并验证 1.2 领域类型与 Zod 契约 | 落盘领域 Schema、推导类型与统一导出；89 个领域测试及完整 90 个测试通过，类型/格式/lint/构建通过 |
+
+## 排查报告 P1 修复（2026-10-05）
+
+范围：`docs/project-review-2026-10-03.md` 中 A01、A02；按本次用户指令优先实施，不推进其他平台验收或 P2/P3 能力。
+
+- [x] **A01 实现：** 保留健康作用域规则 AST，不因同文件无关语法错误隐式降级；确定性分析缺失 syntax 时 Coverage 明确记录 parse-fallback，默认 fail-closed 保持有效。
+- [x] **A01 测试：** Builder 跨作用域错误回归；Coverage 缺失 syntax 与有效空 syntax 区分；构建 CLI 的 text/json/sarif 危险调用阻断与安全修改通过。
+- [x] **A02 实现：** CLI 向 SARIF 传入 FileChange；SARIF 与 GitHub 输出从 base/target 快照、hunks 发现并清洗敏感值，PR 评论和只读 fallback 共用安全呈现。
+- [x] **A02 测试：** 普通模型问题引用不透明合成凭据的跨格式、诊断、annotations、summary、mock PR 回归；保持 schema 合法、输入不变和原门禁结果。
+- [x] **交付与文档：** 将 `.gitignore` 的 coverage/ 限定为 /coverage/，解除对核心 Coverage 源码和测试的误忽略；同步 Coverage、reporter、GitHub 文档与排查报告状态。
+- [x] **验证：** 专项 7 文件 151/151；全量 43 文件 1064/1064；typecheck、lint、format、build、git diff --check 通过。新增 17 项回归，未删除原测试。
+
+实际验证使用现有本地工具，不安装依赖：
+
+```powershell
+node node_modules/typescript/bin/tsc --project tsconfig.check.json --noEmit
+node node_modules/@biomejs/biome/bin/biome lint .
+node node_modules/@biomejs/biome/bin/biome format .
+node node_modules/typescript/bin/tsc --project tsconfig.json
+node scripts/copy-wasm.mjs
+node node_modules/vitest/vitest.mjs run --maxWorkers=2
+git diff --check
+```
+
+全量测试在正常 Windows 用户环境执行，避免此前已确认的 tsx 沙箱用户信息限制。没有调用真实模型、GitHub API 或其他付费服务，没有新增依赖，也没有 git add/commit。P2/P3 与真实平台验收保持待完成。

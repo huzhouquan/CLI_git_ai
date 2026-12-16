@@ -486,6 +486,31 @@ describe("context enrichment and deduplication", () => {
 });
 
 describe("fallback, immutability and schema", () => {
+  it("preserves healthy scope syntax when an unchanged sibling has a syntax error", async () => {
+    const base =
+      "function broken() {\n  const = ;\n}\n\nfunction valid() {\n  return 1;\n}";
+    const target = base.replace("return 1;", "return eval(userInput);");
+    const [unit] = await build(
+      file(base, target, [
+        replacement(6, 6, "  return 1;", "  return eval(userInput);"),
+      ]),
+    );
+    expect(unit).toMatchObject({
+      scopeKind: "function",
+      scopeName: "valid",
+      fallbackReason: null,
+    });
+    expect(unit.syntax).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "call",
+          callee: "eval",
+          range: range(6),
+        }),
+      ]),
+    );
+  });
+
   it("wraps syntax errors in a valid fallback unit", async () => {
     const base = "function f() {\n return 1;\n}";
     const target = "function f() {\n return (\n}";
