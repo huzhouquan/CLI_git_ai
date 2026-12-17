@@ -47,7 +47,10 @@ function exportsOf(source: ts.SourceFile) {
 
 // This is a closed virtual filesystem. Neither tsconfig nor dependencies from
 // the worktree can affect binding, and no code from the reviewed commit runs.
-export function impactOf(changes: FileChange[]): Impact[] {
+export function impactOf(
+  changes: FileChange[],
+  additional: ReadonlyMap<string, string> = new Map(),
+): Impact[] {
   const sources = new Map<string, ts.SourceFile>();
   const changed = new Map<
     string,
@@ -72,16 +75,39 @@ export function impactOf(changes: FileChange[]): Impact[] {
     }
   }
   if (!changed.size) return [];
+  for (const [p, text] of additional)
+    if (!sources.has(p)) sources.set(p, parse(p, text));
   const program = ts.createProgram(
     [...sources.keys()],
     {
       noLib: true,
-      noResolve: true,
+      module: ts.ModuleKind.ESNext,
       types: [],
       target: ts.ScriptTarget.Latest,
       jsx: ts.JsxEmit.Preserve,
     },
     {
+      resolveModuleNames: (specs, from) =>
+        specs.map((spec) => {
+          if (!/^\.\.?\//.test(spec)) return undefined;
+          const name = posix.join(posix.dirname(from), spec);
+          const stem = name.replace(/\.[cm]?[jt]sx?$/, "");
+          const paths = [
+            name,
+            ...[
+              ".ts",
+              ".tsx",
+              ".mts",
+              ".cts",
+              "/index.ts",
+              "/index.tsx",
+              "/index.mts",
+              "/index.cts",
+            ].map((s) => `${stem}${s}`),
+          ];
+          const resolvedFileName = paths.find((p) => sources.has(p));
+          return resolvedFileName ? { resolvedFileName } : undefined;
+        }),
       getSourceFile: (p) => sources.get(p),
       fileExists: (p) => sources.has(p),
       readFile: (p) => sources.get(p)?.text,
@@ -96,58 +122,43 @@ export function impactOf(changes: FileChange[]): Impact[] {
   const checker = program.getTypeChecker();
   const output: Impact[] = [];
   for (const [path, source] of sources) {
-    const imports = new Map<
-      ts.Symbol,
-      Omit<Impact, "path" | "line" | "received"> & { old: number }
-    >();
-    for (const decl of source.statements) {
-      if (
-        !ts.isImportDeclaration(decl) ||
-        !ts.isStringLiteral(decl.moduleSpecifier) ||
-        decl.importClause?.isTypeOnly
-      )
-        continue;
-      const spec = decl.moduleSpecifier.text;
-      const bindings = decl.importClause?.namedBindings;
-      if (!/^\.\.?\//.test(spec) || !bindings || !ts.isNamedImports(bindings))
-        continue;
-      const stem = posix
-        .join(posix.dirname(path), spec)
-        .replace(/\.(?:js|ts|tsx)$/, "");
-      const candidates = [
-        `${stem}.ts`,
-        `${stem}.tsx`,
-        `${stem}/index.ts`,
-        `${stem}/index.tsx`,
-      ].filter((p) => sources.has(p));
-      if (candidates.length !== 1) continue;
-      const provider = candidates[0];
-      for (const el of bindings.elements) {
-        const name = (el.propertyName ?? el.name).text;
-        const info = changed.get(provider)?.get(name);
-        const sym = checker.getSymbolAtLocation(el.name);
-        if (sym && info && !el.isTypeOnly)
-          imports.set(sym, { provider, name, ...info });
-      }
-    }
-    if (!imports.size) continue;
     const visit = (node: ts.Node) => {
       if (
         ts.isCallExpression(node) &&
-        ts.isIdentifier(node.expression) &&
+        (ts.isIdentifier(node.expression) ||
+          ts.isPropertyAccessExpression(node.expression)) &&
         !node.arguments.some(ts.isSpreadElement)
       ) {
         const sym = checker.getSymbolAtLocation(node.expression);
-        const entry = sym && imports.get(sym);
+        const resolved =
+          sym &&
+          (sym.flags & ts.SymbolFlags.Alias
+            ? checker.getAliasedSymbol(sym)
+            : sym);
+        const decl = resolved?.valueDeclaration;
+        const provider = decl?.getSourceFile().fileName;
+        const name = resolved?.getName();
+        const details =
+          provider &&
+          name &&
+          path !== provider &&
+          decl &&
+          ts.isFunctionDeclaration(decl)
+            ? changed.get(provider)?.get(name)
+            : undefined;
+        const entry =
+          details && provider && name
+            ? { provider, name, ...details }
+            : undefined;
         if (
           entry &&
           node.arguments.length >= entry.old &&
           node.arguments.length < entry.required
         ) {
-          const { old: _old, ...details } = entry;
+          const { old: _old, ...detail } = entry;
           output.push({
             path,
-            ...details,
+            ...detail,
             received: node.arguments.length,
             line:
               source.getLineAndCharacterOfPosition(node.getStart()).line + 1,

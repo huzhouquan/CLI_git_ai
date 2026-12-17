@@ -20,6 +20,42 @@ import {
 } from "../../../../src/ports/semantic-reviewer.js";
 import { reviewUnit } from "../../../ports/fixtures.js";
 
+it("masks credential assignments and echoed values before transmission", async () => {
+  const token = "mockValue817239secret";
+  fetchMock.mockResolvedValueOnce(json(completion()));
+  const source = `const apiKey = "${token}"; // 中文\n// ${token} ${KEY}`;
+  await client().review([reviewUnit(source)]);
+  const body = String(fetchMock.mock.calls[0][1]?.body);
+  expect(body).not.toContain(token);
+  expect(body).not.toContain(KEY);
+  expect(body).toContain("中文");
+  expect(body).toContain("[REDACTED]");
+});
+it.each([200, 400])(
+  "cancels oversize chunked HTTP %i without retry",
+  async (status) => {
+    const cancel = vi.fn();
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(new Uint8Array(600000));
+        c.enqueue(new Uint8Array(600000));
+      },
+      cancel,
+    });
+    fetchMock.mockResolvedValueOnce(
+      new Response(stream, { status, headers: { "Content-Length": "8" } }),
+    );
+    await expect(client().review([])).rejects.toBeInstanceOf(
+      InvalidModelResponseError,
+    );
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  },
+);
+it("rejects remote plaintext endpoints before fetch", () => {
+  expect(() => client({ baseURL: "http://provider.invalid/v1" })).toThrow();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
 const KEY = "mock-key-for-test-SECRET";
 const ENV_KEY = "mock-environment-key-SECRET";
 const fetchMock = vi.fn<typeof fetch>();

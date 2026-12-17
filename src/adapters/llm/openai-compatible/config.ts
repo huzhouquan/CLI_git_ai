@@ -79,6 +79,8 @@ export function resolveOpenAICompatibleConfig(
     const base = new URL(options.baseURL ?? "https://api.openai.com/v1");
     if (
       !["http:", "https:"].includes(base.protocol) ||
+      (base.protocol === "http:" &&
+        !["127.0.0.1", "[::1]", "localhost"].includes(base.hostname)) ||
       base.username ||
       base.password ||
       base.search ||

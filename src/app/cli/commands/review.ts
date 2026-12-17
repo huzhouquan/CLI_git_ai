@@ -1,3 +1,4 @@
+import { collectImpactSources } from "../../../adapters/input/git/impact-sources.js";
 import { Command } from "commander";
 import { collectStagedChanges } from "../../../adapters/input/git/staged-git-change-source.js";
 import { PullRequestGitChangeSource } from "../../../adapters/input/github/pull-request-change-source.js";
@@ -20,7 +21,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
     )
     .option(
       "--impact",
-      "Check required parameter increases across changed TS files",
+      "Check callers in the staged tree or PR head for required argument changes",
     )
     .option("--explain", "Explain policy decisions and coverage on stderr")
     .option("--staged", "Review the Git Index")
@@ -94,6 +95,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
                 signal,
               }),
               diagnostics: [],
+              tree: source.trustContext?.headSha,
             }
           : await collectStagedChanges({ cwd: options.cwd, signal });
         if (options.debugContext || options.debugChanges) {
@@ -149,6 +151,14 @@ export function createReviewCommand(signal: AbortSignal): Command {
           semanticSkip,
           options.cacheDir,
           options.impact,
+          options.impact && staged.tree
+            ? await collectImpactSources(
+                staged.tree,
+                staged.changes,
+                options.cwd,
+                signal,
+              )
+            : undefined,
         );
         if (options.explain) {
           for (const trigger of result.decision.triggeredPolicies ?? []) {

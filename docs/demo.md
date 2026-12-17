@@ -55,4 +55,4 @@ Git 目录返回 2，说明工具错误优先于 policy block。勿用管道后�
 展示 README 的 30 个合成样本指标和全量测试记录；说明 P95 含冷启动/WASM、
 默认 Token 仅估算、跳过文件不属于已完成语义分析。
 打开 GitHub 模板权限矩阵，说明 Fork 不注入 Secret、head 仅作数据。
-当前真实平台 dry run 尚未完成，演示本地 SARIF 即止，不声称已上传成功。
+同仓 PR 已完成门禁实测。展示 SARIF 时区分工作流产物、Code Scanning 导入和真实 Fork，见[发布核验](release.md)。

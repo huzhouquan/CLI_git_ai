@@ -9,7 +9,9 @@
 | 仅在完整单行调用后加行注释 | PASS | 两侧 AST 与原语句匹配 |
 | 多出一次调用，无法唯一匹配 | BLOCK | 不复用存量豁免 |
 
-[上手教程](docs/getting-started.md) · [版本实测](CHANGELOG.md) · [技术路线](docs/roadmap.md)
+[上手教程](docs/getting-started.md) · [版本实测](CHANGELOG.md) · [技术路线](docs/roadmap-v1.md) · [回放数据与方法](docs/history.md)
+
+在 VS Code、Angular、Next.js 的 12 组调试语句变更中，增量策略和仅看新增行都拦截 3 次新增、放行 9 次删除。在另外 7 个合成样本中，结构匹配避免了函数移动与格式调整引起的两次误拦。样本按变更类型挑选，结果只适用于这组回归测试。
 
 ## 快速体验
 
@@ -24,14 +26,14 @@ node dist/app/cli/main.js review --staged --explain
 
 - `aigit init` 创建本地 `aigit.json`，不会覆盖已有文件。用 `--config aigit.json` 显式加载。编辑器可关联 [JSON Schema](config/review.schema.json)。
 - `aigit doctor --config aigit.json` 检查 Git 仓库、Node、WASM 和配置。用 `aigit --version` 查看当前版本。
-- `aigit review --staged --impact` 提示本次变更文件间具名导入的调用参数不足。未变更文件不在扫描范围。仅在本地暂存区启用语义审查时可加 `--cache-dir` 指定可信私有目录，缓存有效期为 24 小时。
+- `aigit review --staged --impact` 可追踪相对导入、重导出和命名空间，提示具名函数新增必选参数后遗漏的调用方。额外从 Index 或 PR head 读取最多 2,000 个 TS 系列文件（单文件 512 KiB，共 12 MiB），跳过时报告 `impact-incomplete`。未修改文件不计入覆盖率、不发给模型。不解析路径别名、重载、展开参数或外部包。仅在本地暂存区启用语义审查时可加 `--cache-dir` 指定可信私有目录，缓存有效期为 24 小时。
 - `policy.exemptions` 接受精确的路径、规则和原因，例如 `[{"path":"tests/demo.ts","ruleId":"debug-rule","reason":"CLI output fixture"}]`。匹配记录可通过 `--explain` 查看。强制阻断规则优先于路径豁免。
 
 ## 本次提交引入了什么风险？
 
 v0.2.0 对同一文件连续变更段的两侧执行确定性分析。JSON 的 `risk` 区分 introduced、modified、uncertain、existing、resolved。纯删除和替换后消失的命中保留 base 证据。只有能确认的存量和已消除项默认不参与阈值阻断，显式规则仍优先。模型不能授予豁免。
 
-目前存量匹配仅识别单行动态调用末尾增加行注释。移动、跨文件与重复命中不共享豁免。普通 Markdown 默认排除在覆盖分母外，严格要求全覆盖时仍报告不支持。内容相同的纯重命名、空文件等无文本修改会记录范围说明。详见[优化计划](docs/roadmap.md)。
+对危险 API 的 AST 命中，比较整个顶层具名函数或单语句模块的结构和字面量。同文件唯一匹配时，移动和格式变化可判为存量。跨文件匹配标为 uncertain，重复命中不共享豁免。普通 Markdown 默认排除在覆盖分母外，严格要求全覆盖时仍报告不支持。内容相同的纯重命名、空文件等无文本修改会记录范围说明。详见[优化计划](docs/roadmap.md)。
 
 ## 架构与工程职责
 
@@ -66,6 +68,8 @@ node dist/app/cli/main.js review --staged --debug-changes --format json
 ```
 
 `--debug-context` 展示原始 AST 闭包与 fallback；`--debug-changes` 展示 FileChange。两种 debug 模式不执行门禁，不能作为 CI 放行依据。普通 JSON 输出是 `schemaVersion: "1"` 的 ReviewResult；SARIF 为 2.1.0。支持 `--cwd <path>` 指定仓库，三种正常输出格式共用同一裁决。JSON/SARIF 只写 stdout，诊断写 stderr。
+
+模型请求只接受 HTTPS 或本机回环 HTTP。成功响应最多 1 MiB，错误详情最多 64 KiB。请求前清洗常见凭据和私钥，无法保证检测所有自定义格式。
 
 语义分析显式启用：
 
@@ -107,7 +111,7 @@ node dist/app/cli/main.js review --base "$BASE_SHA" --head "$HEAD_SHA" --cwd pr-
 
 仓库变量 `AIGIT_ENABLE_SEMANTIC=true` 显式启用可信 PR 的模型 Secret 注入；`AIGIT_UPLOAD_SARIF=true` 在仓库支持 Code Scanning 后启用独立发布 job，只有该 job 获得 security-events: write。SARIF artifact 即使阻断也保留；最终 `aigit gate` 等发布结束恢复原 0/1/2。Fork/缺密钥时跳过语义并记录 Coverage；CI 配置中的 fail-open 不会覆盖已有阻断 Finding。
 
-Workflow Commands / PR Review 回填适配器已提供离线测试与权限降级，但模板目前输出 SARIF 与 Job Summary，PR Review 发布需显式集成。草稿 PR 禁用密钥注入和 Code Scanning 上传。真实平台验收以 PR 检查为准，Fork 与 Code Scanning 需分别验证。
+仓库变量 `AIGIT_POST_REVIEW=true` 为非草稿的同仓 PR 启用独立的确定性审查评论。仅从可信 base 构建，并在发布前复核 PR head。发布失败不修改原门禁结论。草稿 PR 禁用密钥注入和 Code Scanning 上传。已在[测试 PR #2](https://github.com/huzhouquan/CLI_git_ai/pull/2)验收评论和 Code Scanning，真实 Fork 仍待验证。
 
 ## 基准结果与限制
 

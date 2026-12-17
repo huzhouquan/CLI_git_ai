@@ -1,0 +1,110 @@
+[
+  {
+    "repo": "microsoft/vscode",
+    "parent": "ddf88c3057292b73189aee8e56a7fad5ea0a6478",
+    "head": "129b72387a0e67f8c8586e9e11fdcf7fce63cd68",
+    "path": "src/vs/editor/contrib/colorPicker/browser/colorDetector.ts",
+    "expected": "pass",
+    "parentDigest": "92d06cb49507380599d67b6d357222941a839421e398b9271672d9b048cc2958",
+    "headDigest": "f48a5723a866cebe8338d09627c5feddeccc7784c260137c034d423996e86c2b"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "parent": "f20278e6347499ad2f85b2544c2a7f721685de81",
+    "head": "203601f0b5403b37f65fe8ad805761208b272c06",
+    "path": "src/vs/workbench/api/browser/mainThreadLanguageFeatures.ts",
+    "expected": "pass",
+    "parentDigest": "d9ab3d1d54b3e769842bc8f39ab42c57ce00965d28461dfa49d96c173e37c0f8",
+    "headDigest": "2ed540f22307bc2d0ab71504afedb4bb8d9d2b0eca3d7a6b9646d12091cf07f3"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "parent": "a375a9bb4ffa26595bf61e07cdfa486f10833dbb",
+    "head": "ff6e9b259c811bebfc8b5c549b0499260dcfec14",
+    "path": "src/vs/workbench/browser/contextkeys.ts",
+    "expected": "pass",
+    "parentDigest": "4849a72a3cfae7dbde6c612f388eb2ae041d9020d6da5373eb95b29440f91f65",
+    "headDigest": "9257cb98bb9957244bc858aca5ddda3e6f8f18a7d6240d965d709161c13c4a27"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "parent": "cbf65ca17bc4a161cd59a7248294fd41687a9457",
+    "head": "103394ee33a77b35d4d30951e2923efd1cf2075a",
+    "path": "src/vs/workbench/contrib/chat/browser/chatSessions.ts",
+    "expected": "pass",
+    "parentDigest": "2e64aa167fbc7ac19e89b679cc7aabff787ca6060591a8086f709d79903daff3",
+    "headDigest": "115e688e23a5df2fc662947a55cda60f17efcde96eef82ab63e508ca4620d41e"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "parent": "80e30be0700dac708afecc40ba0e402e23696582",
+    "head": "6794e9ab51a67f7ec94ca4f5d561092d0601f25f",
+    "path": "src/vs/sessions/browser/web.main.ts",
+    "expected": "block",
+    "parentDigest": "06090fd22206e703c47c457befc5a7cf24929ad886b173379ce41da99b23a799",
+    "headDigest": "3240dfafef2f2e36162d071a6f6d2036aa122c48d4023eb80965384e2944ca15"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "parent": "49bc49255fa40516facbd61d8b9c31f324b28522",
+    "head": "671efeaa221b48e49454bdfd6e38c85fab468bdb",
+    "path": "src/vs/base/browser/ui/splitview/paneview.ts",
+    "expected": "block",
+    "parentDigest": "6bef77a476bb707f997e4267e938b0d6dc1963b102f00637ede414ee154cf02f",
+    "headDigest": "8cb0592c590c093d7b38bdc8cdf9c79aea4f8e594ca02d6e2860af4ba29f4f14"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "parent": "316995c8b685f6e824dca36701b52cc2c5506e71",
+    "head": "fc36a4daba6de17abe84657f18a6ef6d590a4657",
+    "path": "src/vs/workbench/contrib/interactiveEditor/browser/interactiveEditorController.ts",
+    "expected": "block",
+    "parentDigest": "43aa3744c4b7d170e8a05fdf9309fe26adc43b2836c47c579d85b5f2f86a3066",
+    "headDigest": "a7bee225dcbede99de8d75ed1eca7aef92293b8e407a6195b0bf9dadb52b8651"
+  },
+  {
+    "repo": "angular/angular",
+    "parent": "b542302a23c74a131ebcef064cc73d8693c696a1",
+    "head": "8e8c5524bb641dd14a7dd3ee551bee1fed866080",
+    "path": "packages/forms/signals/compat/src/api/extract.ts",
+    "expected": "pass",
+    "parentDigest": "276d22efe535b92d53372d794f36c8b255aff4ed630a7a678b977b60cba2d196",
+    "headDigest": "a0d160d385a45d70e878dc6a82aa3cf16c9f2f284a2ced6184fbd50cd9af4b27"
+  },
+  {
+    "repo": "angular/angular",
+    "parent": "3d3d67fd002132f39f04f15c8197751db46de38b",
+    "head": "8414aa52b897033de5c764c0615de3e932185106",
+    "path": "projects/shell-chrome/src/app/chrome-message-bus.ts",
+    "expected": "pass",
+    "parentDigest": "9fa485398f925d8535d60bd8407dad6e5f1fa08477afffb10f99a2a21cd792f5",
+    "headDigest": "03a6f7720c2d512e2cd5b743f2f57a3681c35183ff5458839509649f5aabf366"
+  },
+  {
+    "repo": "vercel/next.js",
+    "parent": "975fb1f4663af22e0da6a29cc3a5708fea6f94a7",
+    "head": "cdbea3e7da38952a9e706270d8548139bbfe192f",
+    "path": "test/production/build-spinners/index.test.ts",
+    "expected": "pass",
+    "parentDigest": "e234637123767ee6a40ba288c6ef64c11c3f47c5bf79287d7e6a8c58c81681d1",
+    "headDigest": "2aaa6392df32b243f9bb0754562ac71d717af23f6ea9f4ba64fe2657e7d4be89"
+  },
+  {
+    "repo": "vercel/next.js",
+    "parent": "ddcfab44479c830032b62c03faec62971468e066",
+    "head": "ddc916ce74b1fd3e8435ab34fe66454b87265684",
+    "path": "packages/next/build/webpack-config.ts",
+    "expected": "pass",
+    "parentDigest": "a8407e01d68f22e854b100b806d013544b6ce15fe7ec73086f3fe5616d6832c4",
+    "headDigest": "cb839d3d9a4e6bf80ac47b7a81a18fde602423dbb2d1f5a09ab157abeb5a49d8"
+  },
+  {
+    "repo": "vercel/next.js",
+    "parent": "e28fd50441cfaa22554db2b8e5bb7d03061e67d4",
+    "head": "85624d6164a043959ed5d29e94fce7207b15fbbb",
+    "path": "packages/next/build/webpack/plugins/profiling-plugin.ts",
+    "expected": "pass",
+    "parentDigest": "4f08eef69b7a7e8d0f29b8a67835c4da05126d6c364de82f4375e974fdcc09ba",
+    "headDigest": "fd85bd4050bcc876559983166fcdf12d9d5ca6c247896738720f62238aca04ca"
+  }
+]

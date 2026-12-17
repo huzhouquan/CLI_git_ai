@@ -30,4 +30,5 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test --pool=threads --maxWorkers=2 --testTimeout=30000
       - run: pnpm run benchmark:context
+      - run: pnpm run benchmark:semantic
       - run: pnpm pack --pack-destination .tmp/release

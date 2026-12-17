@@ -15,6 +15,7 @@ export interface StagedDiagnostic {
   reason: "binary" | "submodule" | "blob-too-large" | "total-size-limit";
 }
 export interface StagedChanges {
+  tree?: string;
   changes: FileChange[];
   diagnostics: StagedDiagnostic[];
 }
@@ -36,11 +37,16 @@ export class StagedGitChangeSource {
           cwd: resolve(options.cwd ?? "."),
         })
       ).stdout;
-    const root = (await run(["rev-parse", "--show-toplevel"])).trimEnd();
+    // Both commands are independent of pathspecs. Wait for the snapshot before reading diffs.
+    const [rootText, tree] = await Promise.all([
+      run(["rev-parse", "--show-toplevel"]),
+      run(["write-tree"]),
+    ]);
+    const root = rootText.trimEnd();
     const execute = async (args: string[]) =>
       (await this.git.execute(args, { ...options, cwd: root })).stdout;
     const fingerprint = async () => (await execute(["write-tree"])).trim();
-    const before = await fingerprint();
+    const before = tree.trim();
     const raw = parseGitRawMetadata(
       await execute([
         "diff",
@@ -146,7 +152,7 @@ export class StagedGitChangeSource {
     if ((await fingerprint()) !== before)
       throw new Error("Index changed during staged collection");
     if (options.signal?.aborted) throw new Error("Collection cancelled");
-    return { changes, diagnostics };
+    return { changes, diagnostics, tree: before };
   }
 }
 

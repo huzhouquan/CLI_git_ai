@@ -47,6 +47,21 @@ describe("AI Gatekeeper YAML contract", () => {
     expect(workflow.on.pull_request.types).toContain("synchronize");
     expect(workflow.permissions).toEqual({});
   });
+  it("limits automatic reviews to opted-in same-repository requests", () => {
+    const job = jobs["post-review"];
+    expect(
+      Object.entries(jobs)
+        .filter(([, j]) => j.permissions["pull-requests"] === "write")
+        .map(([k]) => k),
+    ).toEqual(["post-review"]);
+    expect(job.if).toContain("vars.AIGIT_POST_REVIEW == 'true'");
+    expect(job.if).toContain(
+      "head.repo.id == github.event.pull_request.base.repo.id",
+    );
+    expect(job.steps[0].with?.ref).toContain("pull_request.base.sha");
+    expect(job.steps.at(-1)?.run).toBe("node scripts/post-review.mjs");
+    expect(JSON.stringify(job)).not.toMatch(/OPENAI_API_KEY|secrets\./);
+  });
   it("pins all actions to 40-digit SHAs with version comments", () => {
     for (const step of steps.filter((step) => step.uses)) {
       expect(step.uses).toMatch(/^[\w-]+\/[\w/-]+@[a-f0-9]{40}$/);

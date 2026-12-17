@@ -4,7 +4,7 @@
 PR Review reporter, injectable REST client, artifact builder and SHA-256 helper.
 The engine does not import GitHub types. These adapters do not evaluate policy,
 map exit codes, execute source code, read environment secrets, or modify existing
-JSON/SARIF files. Workflow/CLI wiring belongs to the subsequent integration task.
+JSON/SARIF files. The optional post-review job runs scripts/post-review.mjs from the trusted base.
 
 ## Workflow commands and Job Summary
 
@@ -110,5 +110,4 @@ cover payload shape, read-only/Fork/missing credentials, 401/403/500, local/remo
 stale heads, four provenance mismatches, digest tampering, strict schema and gate
 mismatch, size limits, deletion fallback, redaction, local write failure,
 multiline anchors, malformed JSON, head lookup failure and mock REST transport.
-No live API requests were performed. Workflow wiring and platform validation
-remain in task 5.3.
+Those tests use mocks. See [PR #2 evidence](ci-integration.md) for the separate live review.
