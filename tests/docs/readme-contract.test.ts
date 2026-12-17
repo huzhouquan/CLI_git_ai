@@ -220,8 +220,9 @@ describe("documentation contracts", () => {
       expect(readme).toContain(reason);
     expect(readme).toContain("macOS/Linux");
     expect(read("docs/ci-integration.md")).toContain(
-      "尚未完成真实 GitHub Actions",
+      "尚未完成真实 GitHub Actions Fork PR",
     );
+    expect(read("docs/ci-integration.md")).toContain("50006469895");
     expect(read("docs/release.md")).toContain("private: true");
   });
 });

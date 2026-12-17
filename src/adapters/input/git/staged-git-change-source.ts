@@ -15,6 +15,7 @@ export interface StagedDiagnostic {
   reason: "binary" | "submodule" | "blob-too-large" | "total-size-limit";
 }
 export interface StagedChanges {
+  tree?: string;
   changes: FileChange[];
   diagnostics: StagedDiagnostic[];
 }
@@ -151,7 +152,7 @@ export class StagedGitChangeSource {
     if ((await fingerprint()) !== before)
       throw new Error("Index changed during staged collection");
     if (options.signal?.aborted) throw new Error("Collection cancelled");
-    return { changes, diagnostics };
+    return { changes, diagnostics, tree: before };
   }
 }
 

@@ -2,16 +2,26 @@ import type { FileChange } from "../../domain/file-change.js";
 import type { Finding } from "../../domain/finding.js";
 import type { ReviewUnit } from "../../domain/review-unit.js";
 
-// Pair only inside a contiguous replacement. A second occurrence must never
-// borrow the exemption of a different call, even in the same function.
-export function classifyRisks(
+// Pair unique structural matches first. For remaining findings, compare only
+// inside a contiguous replacement and never reuse an exemption.
+export async function classifyRisks(
   findings: Finding[],
   changes: FileChange[],
   units: ReviewUnit[],
-): Finding[] {
+): Promise<Finding[]> {
+  const output: Finding[] = [];
+  // Lazily load TypeScript only when two-sided structural matching is possible.
+  if (
+    findings.some((f) => f.location?.side === "base") &&
+    findings.some((f) => f.location?.side === "target")
+  ) {
+    const { structuralPairs } = await import("./structural.js");
+    const paired = structuralPairs(findings, changes);
+    output.push(...paired.matches);
+    findings = paired.unmatched;
+  }
   const index = new Map(units.map((u) => [u.id, u]));
-  const anchors = new Map<string, { run: number; text: string }>();
-  const lengths = new Map<number, number>();
+  const anchors = new Map<string, { run: number }>();
   let run = 0;
   for (const change of changes)
     for (const hunk of change.hunks) {
@@ -21,8 +31,7 @@ export function classifyRisks(
           run++;
           continue;
         }
-        const item = { run, text: line.content };
-        lengths.set(run, (lengths.get(run) ?? 0) + 1);
+        const item = { run };
         anchors.set(
           JSON.stringify([
             change.id,
@@ -45,7 +54,6 @@ export function classifyRisks(
     group.push(f);
     pairs.set(key, group);
   }
-  const output: Finding[] = [];
   for (const group of pairs.values()) {
     const base = group.filter((f) => f.location?.side === "base");
     const target = group.filter((f) => f.location?.side === "target");
@@ -56,36 +64,7 @@ export function classifyRisks(
     for (const f of target) {
       let risk: Finding["risk"] = base.length ? "uncertain" : "introduced";
       if (base.length === 1 && target.length === 1) {
-        const old = base[0];
-        const before = evidence(old),
-          after = evidence(f);
-        const unit = index.get(f.reviewUnitId ?? "");
-        const previous = index.get(old.reviewUnitId ?? "");
-        const line = f.location?.range?.startLine;
-        const comment = unit?.syntax?.find(
-          (n) => n.kind === "comment" && n.range.startLine === line,
-        );
-        // Only a trailing AST line comment after a complete single-line call.
-        const suffix = comment && after?.text.slice(comment.startColumn - 1);
-        const unchanged =
-          before &&
-          after &&
-          lengths.get(after.run) === 2 &&
-          unit?.scopeName === previous?.scopeName &&
-          previous?.syntax &&
-          f.ruleId === "dangerous-api-rule" &&
-          suffix?.startsWith("//") &&
-          comment &&
-          before.text.trimEnd().endsWith(";") &&
-          before.text.trimEnd() ===
-            after.text.slice(0, comment.startColumn - 1).trimEnd() &&
-          unit?.syntax?.some(
-            (n) =>
-              (n.kind === "call" || n.kind === "construct") &&
-              n.range.startLine === line &&
-              n.range.endLine === line,
-          );
-        risk = unchanged ? "existing" : "modified";
+        risk = "modified";
       }
       output.push({ ...f, risk });
     }

@@ -142,6 +142,21 @@ describe("built CLI policy gate", () => {
   it.each([
     ["eval(x);", "", 0, "resolved"],
     ["eval(x);", "eval(x); // legacy", 0, "existing"],
+    ["eval(x);", "eval( x );", 0, "existing"],
+    [
+      "function run(){eval(x);}",
+      "function run() {\n  eval(x);\n}",
+      0,
+      "existing",
+    ],
+    ["function run(){eval(x);}", "function next(){eval(x);}", 1, "modified"],
+    [
+      "function run(){eval(x);}",
+      "function run(){if (y) eval(x);}",
+      1,
+      "modified",
+    ],
+    ["eval('a b');", "eval('ab');", 1, "modified"],
     ["eval(x);", "eval(user);", 1, "modified"],
     ["eval(x);", "eval(x); eval(y);", 1, "uncertain"],
     ["eval(x);", "JSON.parse(x);", 0, "resolved"],

@@ -39,7 +39,7 @@ render 仅返回卡片文本；write 将文本或 JSON 写 stdout，diagnostics 
 
 规则目录只包含稳定规则 ID 和通用说明，不从某次 Finding 标题推导规则定义。原始标题/消息经脱敏后用于结果说明；不导出源码证据、修复代码或私钥正文。凭据规则统一固定脱敏描述。Fingerprint 使用 4.2 的 64 位十六进制值；旧格式指纹以 SHA-256 转换，不直接回显任意字符串。
 
-GitHub 当前仅使用 `primaryLocationLineHash`；这里承接 4.2 身份哈希，保证相同输入的重复扫描稳定，因 4.2 含行号，不承诺移动代码后的告警身份不变。GitHub 需要位置才能显示告警，base/global 无位置结果保留为标准报告记录，不承诺生成 Code Scanning 行注释。尚未实际上传验收；上传权限、数量/压缩大小限制和仓库文件存在性由后续 GitHub 任务验证。
+GitHub 当前仅使用 `primaryLocationLineHash`；这里承接 4.2 身份哈希，保证相同输入的重复扫描稳定，因 4.2 含行号，不承诺移动代码后的告警身份不变。GitHub 需要位置才能显示告警，base/global 无位置结果保留为标准报告记录，不承诺生成 Code Scanning 行注释。[Actions 运行](https://github.com/huzhouquan/CLI_git_ai/actions/runs/50006469895)已验证小型 SARIF 导入，未测试平台容量上限。
 
 ## 输出脱敏
 

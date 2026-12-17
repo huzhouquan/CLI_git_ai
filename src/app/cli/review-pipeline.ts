@@ -38,6 +38,7 @@ export async function runReviewPipeline(
   semanticSkip?: "fork-pr" | "missing-api-key",
   cacheDir?: string,
   impact = false,
+  extra?: { sources: Map<string, string>; skipped: number },
 ) {
   signal.throwIfAborted();
   if (config.semantic.enabled && !semantic && !semanticSkip)
@@ -73,11 +74,11 @@ export async function runReviewPipeline(
   const findings: Finding[] = [];
   const raw = await new DeterministicAnalyzer().analyze(units);
   findings.push(
-    ...classifyRisks(
+    ...(await classifyRisks(
       raw.map((finding) => normalizeFinding(finding, { units })),
       changes,
       units,
-    ),
+    )),
   );
   tracker.recordSuccess(units, "deterministic");
   for (const diagnostic of context.diagnostics) {
@@ -102,13 +103,20 @@ export async function runReviewPipeline(
     const { impactOf, attachSignatures } = await import(
       "../../engine/context/impact.js"
     );
-    const affected = impactOf(changes);
+    const affected = impactOf(changes, extra?.sources);
     diagnostics.push({
       level: "info",
       code: "impact-scope",
-      message: "Checked direct named imports in changed TS files only",
+      message: `Relative imports: ${extra?.sources.size ?? 0} additional TS snapshots, ${extra?.skipped ?? 0} skipped; required argument increases only`,
       path: null,
     });
+    if (extra?.skipped)
+      diagnostics.push({
+        level: "warning",
+        code: "impact-incomplete",
+        path: null,
+        message: "Impact scan omitted unsupported or over-limit snapshots",
+      });
     for (const item of affected)
       diagnostics.push({
         level: "warning",

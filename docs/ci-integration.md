@@ -74,16 +74,10 @@ blocking finding 仍返回 1。此配置允许软降级，不免除 Git/配置/�
 `continue-on-error` 仅针对可选报告回填，不针对审查判定。
 GitHub 界面把 1 和 2 都呈现为失败，具体分类保存在日志与 Job Summary。
 
-GitHub Annotations / PR Review 适配器已经提供离线测试，但当前模板未接入
-PR Review API。单独接入时需要显式授权、最小写权限、可信制品来源与当前
-head 校验；Workflow Command 文本必须编码 `%`、CR、LF、冒号和逗号。
-详见 [回填适配器](github-feedback.md)。
+设置 `AIGIT_POST_REVIEW=true` 后，独立 Job 用可信 base 重新执行确定性检查并复核 head。仅为非草稿同仓 PR 开放写权限。详见[回填适配器](github-feedback.md)。
 
 ## 验收范围
 
-已完成离线 YAML 权限/凭据契约、实际 Bash 退出码恢复和临时 Git PR 集成
-测试。同仓草稿 PR 禁用模型密钥与 Code Scanning 发布，请以检查记录为准。
-尚未完成真实 GitHub Actions Fork PR dry run 或 Code Scanning 导入。
-需要记录运行 URL、base/head SHA、事件、有效权限、0/1/2、Fork 的无 Secret
-证据与 SARIF 导入结果之后，才能勾选平台验收。Ubuntu 模板不等于 Linux
-实机测试通过。详细模板说明见 [github-actions.md](github-actions.md)。
+[测试 PR #2](https://github.com/huzhouquan/CLI_git_ai/pull/2) 的[Actions 运行](https://github.com/huzhouquan/CLI_git_ai/actions/runs/50006469895)使用 pull_request 事件，base 为 db42c30，head 为 e74721d。仅该测试分支临时放行草稿的两项写入，模型始终禁用。PR Review 以 COMMENTED 发表在 integration/review-demo.ts 第 2 行，SARIF 处理状态为 complete。PR 已关闭，临时变更未合入。默认模板中草稿不注入密钥、不评论、不上传 Code Scanning。
+
+尚未完成真实 GitHub Actions Fork PR dry run。离线测试覆盖 YAML 权限、Secret 隔离和 Bash 恢复 0/1/2。外部 Fork 可用后仍需核对实际权限、无 Secret 证据、禁用写入及门禁结果。详见 [github-actions.md](github-actions.md)。
