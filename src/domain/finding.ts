@@ -45,6 +45,9 @@ export const FindingSchema = z.strictObject({
   remediation: z.string().min(1).nullable(),
   location: FindingLocationSchema.nullable(),
   reviewUnitId: z.string().min(1).nullable(),
+  risk: z
+    .enum(["introduced", "existing", "resolved", "modified", "uncertain"])
+    .optional(),
   tags: z.array(z.string().min(1)),
 });
 

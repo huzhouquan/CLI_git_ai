@@ -5,7 +5,7 @@ import { OpenAICompatibleReviewer } from "../../../adapters/llm/openai-compatibl
 import { mapDecisionToExitCode } from "../../exit/local-exit-code-mapper.js";
 import { buildDebugContext, formatDebugContext } from "../debug-context.js";
 import { emitReviewReport, writeOutput } from "../report-output.js";
-import { loadReviewConfig } from "../review-config.js";
+import { loadReviewConfig, ReviewInputError } from "../review-config.js";
 import { runReviewPipeline } from "../review-pipeline.js";
 
 export function createReviewCommand(signal: AbortSignal): Command {
@@ -39,11 +39,17 @@ export function createReviewCommand(signal: AbortSignal): Command {
           (options.staged && prMode) ||
           (prMode && (!options.base || !options.head))
         )
-          throw new Error("Choose --staged or both --base and --head");
+          throw new ReviewInputError(
+            "MODE_INVALID",
+            "Choose --staged or both --base and --head",
+          );
         if (options.debugContext && options.debugChanges)
-          throw new Error("Conflicting debug modes");
+          throw new ReviewInputError("MODE_INVALID", "Conflicting debug modes");
         if ((options.debugContext || options.debugChanges) && options.config)
-          throw new Error("Debug mode does not evaluate policy configuration");
+          throw new ReviewInputError(
+            "MODE_INVALID",
+            "Debug mode does not evaluate policy configuration",
+          );
         const format =
           options.format ?? (options.debugChanges ? "json" : "text");
         if (
@@ -51,7 +57,10 @@ export function createReviewCommand(signal: AbortSignal): Command {
           (options.debugChanges && format !== "json") ||
           (options.debugContext && format === "sarif")
         )
-          throw new Error("Unsupported output format");
+          throw new ReviewInputError(
+            "FORMAT_INVALID",
+            "Unsupported output format. Use text, json or sarif.",
+          );
         const config = await loadReviewConfig(options.config);
         const source = prMode ? new PullRequestGitChangeSource() : undefined;
         const staged = source

@@ -5,6 +5,7 @@ import { Command, CommanderError } from "commander";
 import { GitExecutionError } from "../../adapters/input/git/git-executor.js";
 import { mapDecisionToExitCode } from "../exit/local-exit-code-mapper.js";
 import { createReviewCommand } from "./commands/review.js";
+import { ReviewInputError } from "./review-config.js";
 import { writeOutput } from "./report-output.js";
 
 async function main(): Promise<void> {
@@ -42,7 +43,7 @@ async function main(): Promise<void> {
       try {
         await writeOutput(
           process.stderr,
-          `${JSON.stringify({ error: message })}\n`,
+          `${JSON.stringify(error instanceof ReviewInputError ? { code: error.code, error: error.message } : { error: message })}\n`,
         );
       } catch {
         process.exitCode = 2;

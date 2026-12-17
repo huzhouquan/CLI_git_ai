@@ -81,7 +81,7 @@ function contains(range: LineRange, line: number) {
 function encloses(outer: LineRange, inner: LineRange) {
   return contains(outer, inner.startLine) && contains(outer, inner.endLine);
 }
-function runs(change: FileChange): EditRun[] {
+function runs(change: FileChange, compareBase: boolean): EditRun[] {
   const result: EditRun[] = [];
   for (const hunk of change.hunks) {
     let pending: EditRun["lines"] = [];
@@ -92,6 +92,15 @@ function runs(change: FileChange): EditRun[] {
             ? "target"
             : "base",
           lines: pending,
+        });
+      if (
+        compareBase &&
+        pending.some((l) => l.kind === "addition") &&
+        pending.some((l) => l.kind === "deletion")
+      )
+        result.push({
+          side: "base",
+          lines: pending.filter((l) => l.kind === "deletion"),
         });
       pending = [];
     };
@@ -126,11 +135,12 @@ export class ReviewUnitBuilder {
     input: FileChange,
     syntax: ReviewUnitSyntax = {},
     signal?: AbortSignal,
+    compareBase = false,
   ): readonly ImmutableReviewUnit[] {
     signal?.throwIfAborted();
     const change = FileChangeSchema.parse(input);
     if (change.isBinary || change.hunks.length === 0) return Object.freeze([]);
-    const edits = runs(change);
+    const edits = runs(change, compareBase);
     if (!edits.length) return Object.freeze([]);
     const indices: Partial<Record<Side, SourceIndex>> = {};
     const locateInput: Partial<

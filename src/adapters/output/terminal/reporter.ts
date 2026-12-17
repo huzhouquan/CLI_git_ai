@@ -137,6 +137,10 @@ export class TerminalReporter {
         `${finding.severity.toUpperCase()} ${location} | ${finding.ruleId}`,
         color,
       );
+      if (finding.risk)
+        line(
+          `Risk: ${finding.risk} | ${result.decision.blockingFindingIds.includes(finding.fingerprint) ? "blocking" : "non-blocking"}`,
+        );
       if (/secret|credential|api[-_]?key|token/i.test(finding.ruleId))
         line("Potential credential exposure. Sensitive details redacted.");
       else {

@@ -113,6 +113,16 @@ export function evaluateGate(
         "Rule explicitly blocked regardless of severity or confidence",
         finding,
       );
+    else if (
+      finding.source === "deterministic" &&
+      (finding.risk === "existing" || finding.risk === "resolved")
+    )
+      record(
+        "incremental-risk",
+        "notice",
+        `Risk ${finding.risk} in this change`,
+        finding,
+      );
     else if (rank[finding.severity] >= rank[policy.minSeverityToBlock]) {
       if (finding.confidence >= policy.minConfidenceToBlock)
         record(

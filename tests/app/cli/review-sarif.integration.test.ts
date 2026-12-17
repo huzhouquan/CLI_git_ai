@@ -78,6 +78,66 @@ afterEach(async () => {
 
 describe("built CLI policy gate", () => {
   it.each([
+    ["eval(x);", "", 0, "resolved"],
+    ["eval(x);", "eval(x); // legacy", 0, "existing"],
+    ["eval(x);", "eval(user);", 1, "modified"],
+    ["eval(x);", "eval(x); eval(y);", 1, "uncertain"],
+    ["eval(x);", "JSON.parse(x);", 0, "resolved"],
+    ["const x=0;", "eval(x);", 1, "introduced"],
+    [
+      "const x=0;",
+      "function run(Function:(x:string)=>string){return Function('x')}",
+      0,
+      undefined,
+    ],
+  ] as const)(
+    "compares %s with %s",
+    async (before, after, code, risk) => {
+      const cwd = await repository(`${before}\n`, "a.ts");
+      await git(cwd, [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "base",
+      ]);
+      await writeFile(join(cwd, "a.ts"), after ? `${after}\n` : "");
+      await writeFile(join(cwd, "README.md"), "docs");
+      await git(cwd, ["add", "."]);
+      const result = await run(cwd, "json");
+      expect(result.exitCode, result.stderr).toBe(code);
+      const report = ReviewResultSchema.parse(JSON.parse(result.stdout));
+      expect(report.findings[0]?.risk).toBe(risk);
+      expect(report.coverage.totalFiles).toBe(1);
+    },
+    20000,
+  );
+  it("excludes pure renames and empty files without claiming review", async () => {
+    const cwd = await repository("export const x=1;\n", "a.ts");
+    await git(cwd, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-qm",
+      "base",
+    ]);
+    await git(cwd, ["mv", "a.ts", "b.ts"]);
+    await writeFile(join(cwd, "empty.ts"), "");
+    await git(cwd, ["add", "."]);
+    const result = await run(cwd, "json");
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout).coverage.totalFiles).toBe(0);
+  });
+  it("explains incorrect formats", async () => {
+    const result = await run(await repository(), "bad");
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("FORMAT_INVALID");
+  });
+  it.each([
     ["return eval(userInput);", 1],
     ["return 2;", 0],
   ] as const)(
@@ -336,7 +396,8 @@ describe("built CLI policy gate", () => {
     await git(cwd, ["rm", "中文 %.ts"]);
     const result = await run(cwd, "sarif");
     const output = JSON.parse(result.stdout);
-    expect(result.exitCode).toBe(1);
+    expect(result.exitCode).toBe(0);
+    expect(output.runs[0].results[0].baselineState).toBe("absent");
     expect(output.runs[0].results[0]).not.toHaveProperty("locations");
     expect(output.runs[0].results[0].properties.baseAnchor.side).toBe("base");
     expect(validate(output)).toBe(true);

@@ -30,6 +30,7 @@ export type AnalysisCoverage = z.infer<typeof AnalysisCoverageSchema>;
 
 export const TriggeredPolicySchema = z.strictObject({
   policy: z.enum([
+    "incremental-risk",
     "ignored-rule",
     "blocked-rule",
     "severity-confidence",
