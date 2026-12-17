@@ -57,7 +57,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          OPENAI_API_KEY: ${{ vars.AIGIT_ENABLE_SEMANTIC == 'true' && secrets.OPENAI_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ !github.event.pull_request.draft && vars.AIGIT_ENABLE_SEMANTIC == 'true' && secrets.OPENAI_API_KEY || '' }}
           NO_COLOR: '1'
         run: |
           set +e
@@ -140,7 +140,7 @@ jobs:
 
   publish-sarif:
     needs: [review-trusted]
-    if: always() && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && vars.AIGIT_UPLOAD_SARIF == 'true' && needs.review-trusted.outputs.report_exists == 'true'
+    if: always() && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && !github.event.pull_request.draft && vars.AIGIT_UPLOAD_SARIF == 'true' && needs.review-trusted.outputs.report_exists == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

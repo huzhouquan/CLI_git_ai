@@ -1,6 +1,37 @@
 # aigit
 
-aigit 是面向 TypeScript/TSX 的本地代码审查与 CI 门禁工具：从 Git Index 或不可变 PR commit 读取修改，构建 AST 作用域，运行确定性规则及可选语义分析，再由本地策略裁决。默认规则执行无外部网络请求、无模型 Token 消耗；配置语义分析后，选定的源码上下文会发送至指定模型提供商。
+在提交前检查 TypeScript 变更。aigit 从 Git 暂存区或 PR 提交读取快照，用本地规则决定是否阻断，默认无需 API 密钥。启用语义分析后，选定的源码上下文会发送至指定模型提供商。
+
+| 本次修改 | 默认结果 | 审查依据 |
+| --- | --- | --- |
+| 新增 `eval(input)` | BLOCK | 引入动态执行 |
+| 删除该调用 | PASS | 保留已消除风险的原始位置 |
+| 仅在完整单行调用后加行注释 | PASS | 两侧 AST 与原语句匹配 |
+| 多出一次调用，无法唯一匹配 | BLOCK | 不复用存量豁免 |
+
+[上手教程](docs/getting-started.md) · [版本实测](CHANGELOG.md) · [技术路线](docs/roadmap.md)
+
+## 快速体验
+
+准备 Node.js 22+、Git、pnpm 10.30.3。在源码仓库执行以下命令。最后一条命令读取当前暂存区，无变更时报告空结果。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build
+node dist/app/cli/main.js doctor
+node dist/app/cli/main.js review --staged --explain
+```
+
+- `aigit init` 创建本地 `aigit.json`，不会覆盖已有文件。用 `--config aigit.json` 显式加载。编辑器可关联 [JSON Schema](config/review.schema.json)。
+- `aigit doctor --config aigit.json` 检查 Git 仓库、Node、WASM 和配置。用 `aigit --version` 查看当前版本。
+- `aigit review --staged --impact` 提示本次变更文件间具名导入的调用参数不足。未变更文件不在扫描范围。仅在本地暂存区启用语义审查时可加 `--cache-dir` 指定可信私有目录，缓存有效期为 24 小时。
+- `policy.exemptions` 接受精确的路径、规则和原因，例如 `[{"path":"tests/demo.ts","ruleId":"debug-rule","reason":"CLI output fixture"}]`。匹配记录可通过 `--explain` 查看。强制阻断规则优先于路径豁免。
+
+## 本次提交引入了什么风险？
+
+v0.2.0 对同一文件连续变更段的两侧执行确定性分析。JSON 的 `risk` 区分 introduced、modified、uncertain、existing、resolved。纯删除和替换后消失的命中保留 base 证据。只有能确认的存量和已消除项默认不参与阈值阻断，显式规则仍优先。模型不能授予豁免。
+
+目前存量匹配仅识别单行动态调用末尾增加行注释。移动、跨文件与重复命中不共享豁免。普通 Markdown 默认排除在覆盖分母外，严格要求全覆盖时仍报告不支持。内容相同的纯重命名、空文件等无文本修改会记录范围说明。详见[优化计划](docs/roadmap.md)。
 
 ## 架构与工程职责
 
@@ -20,16 +51,13 @@ flowchart LR
 
 App 编排、Engine 纯策略、Ports 契约与 Adapters 外部能力各司其职。Git OID 快照避免工作区脏状态污染；流读取限制与背压约束内存；Tree-sitter 原生对象在所有权 guard 内显式释放；UTF-16 / UTF-8 / 行列映射保证中文、emoji、CRLF 的坐标一致。模型只提供候选 Finding，门禁权留在本地。
 
-## 快速开始
+## 输出与调试
 
 第一次使用请先阅读 [中文新手教程](docs/getting-started.md)：从环境准备开始，在独立练习仓库中体验阻断、修复和报告导出，再按需启用 AI。
 
 要求 Node.js >=22、Git、pnpm 10.30.3；源码开发先安装并构建 WASM 资源。
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run build
-git add src/example.ts
 node dist/app/cli/main.js review --staged --format text
 node dist/app/cli/main.js review --staged --format json > review.json
 node dist/app/cli/main.js review --staged --format sarif > review.sarif
@@ -79,7 +107,7 @@ node dist/app/cli/main.js review --base "$BASE_SHA" --head "$HEAD_SHA" --cwd pr-
 
 仓库变量 `AIGIT_ENABLE_SEMANTIC=true` 显式启用可信 PR 的模型 Secret 注入；`AIGIT_UPLOAD_SARIF=true` 在仓库支持 Code Scanning 后启用独立发布 job，只有该 job 获得 security-events: write。SARIF artifact 即使阻断也保留；最终 `aigit gate` 等发布结束恢复原 0/1/2。Fork/缺密钥时跳过语义并记录 Coverage；CI 配置中的 fail-open 不会覆盖已有阻断 Finding。
 
-Workflow Commands / PR Review 回填适配器已提供离线测试与权限降级，但模板目前输出 SARIF 与 Job Summary，PR Review 发布需显式集成。真实可信 PR / Fork PR Actions dry run 和 Code Scanning 导入仍待指定测试仓库验收；本项目记录的是模板离线验收。
+Workflow Commands / PR Review 回填适配器已提供离线测试与权限降级，但模板目前输出 SARIF 与 Job Summary，PR Review 发布需显式集成。草稿 PR 禁用密钥注入和 Code Scanning 上传。真实平台验收以 PR 检查为准，Fork 与 Code Scanning 需分别验证。
 
 ## 基准结果与限制
 
@@ -109,7 +137,7 @@ pnpm run benchmark -- --fixture benchmarks/corpus/v1 --output benchmarks/results
 
 - [中文新手教程](docs/getting-started.md)
 - [架构](docs/architecture.md) · [数据契约](docs/data-model.md) · [CI 边界](docs/ci-integration.md) · [Benchmark 口径](docs/benchmark.md)
-- [3 分钟演示](docs/demo.md) · [面试答辩提纲](docs/interview.md) · [发布核验](docs/release.md)
+- [3 分钟演示](docs/demo.md) · [发布核验](docs/release.md)
 - [保存的基准结果](benchmarks/results/corpus-v1.json) · [许可证](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
 ```sh
@@ -121,6 +149,6 @@ pnpm run build
 pnpm pack --pack-destination .tmp/release
 ```
 
-包包含 dist JS / d.ts、三份 WASM 与上游许可证、README、LICENSE、专题文档、CI 配置和保存的指标。生产依赖需要单独安装；离线安装要求提前准备完整 pnpm 缓存与锁文件。源码 benchmark 使用 tsx 和未打包的源码 fixture，应在仓库运行。package.json 保持 private:true，当前核验生成本地 tarball，不进行 registry 发布。Windows 已实测；macOS/Linux 与真实 GitHub 平台验证见发布核验中的待验收项。
+包包含 dist JS / d.ts、三份 WASM 与上游许可证、README、LICENSE、专题文档、CI 配置和保存的指标。生产依赖需要单独安装；离线安装要求提前准备完整 pnpm 缓存与锁文件。源码 benchmark 使用 tsx 和未打包的源码 fixture，应在仓库运行。package.json 保持 private:true，当前核验生成本地 tarball，不进行 registry 发布。Windows、macOS/Linux 的验证状态以对应提交的 GitHub Actions 记录为准。
 
 核心文件：[Git 流组装器](src/adapters/input/git/file-change-assembler.ts)、[坐标索引](src/engine/context/source-index.ts)、[Unit Builder](src/engine/context/review-unit-builder.ts)、[Token Planner](src/engine/budget/token-budget-planner.ts)、[PolicyEngine](src/engine/policy/policy-engine.ts)、[ExitCodeMapper](src/app/exit/local-exit-code-mapper.ts)。

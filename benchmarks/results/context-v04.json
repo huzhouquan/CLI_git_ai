@@ -1,0 +1,54 @@
+{
+  "mode": "offline",
+  "providerUsage": null,
+  "rows": [
+    {
+      "name": "ab1c0567a53a099badfb69cd6e97ff411a58d1fd...67ca080ec69503a4d2ad1e436a26f5d3e3512934",
+      "files": 5,
+      "expected": 0,
+      "detected": 0,
+      "estimates": {
+        "diff": 3900,
+        "full": 18010,
+        "ast": 16909,
+        "linked": 16909
+      }
+    },
+    {
+      "name": "896491dd7fb1344341fe871b857a31404a3e79f5...7c71619568f8a3cb9420c23fd318ecdeedc4c361",
+      "files": 13,
+      "expected": 0,
+      "detected": 0,
+      "estimates": {
+        "diff": 3669,
+        "full": 33745,
+        "ast": 23392,
+        "linked": 23392
+      }
+    },
+    {
+      "name": "missing argument",
+      "files": 2,
+      "expected": 1,
+      "detected": 1,
+      "estimates": {
+        "diff": 32,
+        "full": 33,
+        "ast": 74,
+        "linked": 85
+      }
+    },
+    {
+      "name": "updated caller",
+      "files": 2,
+      "expected": 0,
+      "detected": 0,
+      "estimates": {
+        "diff": 33,
+        "full": 33,
+        "ast": 75,
+        "linked": 75
+      }
+    }
+  ]
+}

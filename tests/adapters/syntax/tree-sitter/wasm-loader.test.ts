@@ -53,8 +53,9 @@ beforeAll(async () => {
     },
   );
   const [{ filename }] = JSON.parse(packed.stdout) as { filename: string }[];
-  await execa("tar", ["-xzf", join(temporary, filename), "-C", temporary]);
-  installed = join(temporary, "package");
+  // Windows tar can lose Unicode characters in argv. Node sets cwd via UTF-16.
+  await execa("tar", ["-xzf", filename], { cwd: temporary });
+  installed = await realpath(join(temporary, "package"));
   await mkdir(join(installed, "node_modules"));
   // Only the JS runtime dependency is made available; grammar assets must be bundled.
   await symlink(

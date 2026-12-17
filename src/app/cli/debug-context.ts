@@ -20,6 +20,7 @@ export interface ContextDiagnostic {
 export async function buildDebugContext(
   changes: FileChange[],
   signal: AbortSignal,
+  compareBase = false,
 ) {
   const manager = new TreeSitterManager(1);
   const builder = new ReviewUnitBuilder();
@@ -76,7 +77,7 @@ export async function buildDebugContext(
           syntax[side] = { tree: null, profile };
         }
       }
-      units.push(...builder.build(change, syntax, signal));
+      units.push(...builder.build(change, syntax, signal, compareBase));
     }
     return { units, diagnostics };
   } finally {

@@ -74,7 +74,11 @@ const required = [
   ".github/workflows/ai-gatekeeper.yml",
   ".env.example",
 ];
-const entries = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" })
+const packed = readFileSync(archive);
+const entries = execFileSync("tar", ["-tzf", "-"], {
+  encoding: "utf8",
+  input: packed,
+})
   .trim()
   .split(/\r?\n/);
 for (const entry of entries) {
@@ -115,7 +119,8 @@ function run(executable, args, cwd = temporary) {
   });
 }
 try {
-  run("tar", ["-xzf", archive, "-C", temporary]);
+  // Avoid passing a Unicode path through the Windows tar command line.
+  execFileSync("tar", ["-xzf", "-"], { cwd: temporary, env, input: packed });
   copyFileSync(join(root, "pnpm-lock.yaml"), join(installed, "pnpm-lock.yaml"));
   const manifest = JSON.parse(
     readFileSync(join(installed, "package.json"), "utf8"),

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "policy": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "minSeverityToBlock": {
+          "default": "error",
+          "type": "string",
+          "enum": ["info", "warning", "error", "critical"]
+        },
+        "minConfidenceToBlock": {
+          "default": 0.8,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blockedRuleIds": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ignoredRuleIds": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exemptions": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ruleId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": ["path", "ruleId", "reason"],
+            "additionalProperties": false
+          }
+        },
+        "coveragePolicy": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "requireFullCoverage": {
+              "default": false,
+              "type": "boolean"
+            },
+            "onDegradation": {
+              "default": "fail-closed",
+              "type": "string",
+              "enum": ["fail-open", "fail-closed"]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "semantic": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "model": {
+          "default": "glm-4-flash",
+          "type": "string",
+          "minLength": 1
+        },
+        "baseURL": {
+          "default": "https://open.bigmodel.cn/api/paas/v4",
+          "type": "string",
+          "format": "uri"
+        },
+        "maxRetries": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "timeoutMs": {
+          "default": 30000,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        },
+        "maxCompletionTokens": {
+          "default": 1024,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "budget": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "repoMaxTokens": {
+          "default": 100000,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fileMaxTokens": {
+          "default": 50000,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxUnitsPerFile": {
+          "default": 100,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxTokensPerUnit": {
+          "default": 12000,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxTokensPerRequest": {
+          "default": 16000,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "safetyMargin": {
+          "default": 256,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

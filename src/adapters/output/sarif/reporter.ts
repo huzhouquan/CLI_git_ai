@@ -168,6 +168,17 @@ export class SarifReporter {
     return {
       ruleId,
       ruleIndex,
+      ...(finding.risk
+        ? {
+            baselineState: {
+              introduced: "new",
+              existing: "unchanged",
+              resolved: "absent",
+              modified: "updated",
+              uncertain: undefined,
+            }[finding.risk],
+          }
+        : {}),
       level: level[finding.severity],
       message: {
         text: credential

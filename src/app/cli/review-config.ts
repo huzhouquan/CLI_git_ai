@@ -2,6 +2,14 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { PolicyConfigSchema } from "../../engine/policy/index.js";
 
+export class ReviewInputError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const ReviewConfigSchema = z.strictObject({
   policy: PolicyConfigSchema.prefault({}),
@@ -32,7 +40,17 @@ export async function loadReviewConfig(path?: string): Promise<ReviewConfig> {
     return ReviewConfigSchema.parse(
       path ? JSON.parse(await readFile(path, "utf8")) : {},
     );
-  } catch {
-    throw new Error("Invalid review configuration");
+  } catch (error) {
+    const fields =
+      error instanceof z.ZodError
+        ? error.issues.map((i) => i.path.join(".")).filter(Boolean)
+        : [];
+    throw new ReviewInputError(
+      "CONFIG_INVALID",
+      "Invalid review configuration. " +
+        (fields.length
+          ? `Check ${fields.join(", ")}`
+          : "Check --config path, JSON syntax and allowed keys."),
+    );
   }
 }

@@ -21,7 +21,7 @@ const documentPaths = [
   "docs/ci-integration.md",
   "docs/benchmark.md",
   "docs/demo.md",
-  "docs/interview.md",
+  "docs/roadmap.md",
   "docs/release.md",
 ];
 const documents = documentPaths.map((path) => ({ path, text: read(path) }));

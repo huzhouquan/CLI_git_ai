@@ -7,7 +7,37 @@ import { Ajv } from "ajv";
 import formatsModule from "ajv-formats";
 import { afterEach, describe, expect, it } from "vitest";
 import { ReviewResultSchema } from "../../../src/domain/review-result.js";
-
+it("reuses only clean validated semantic batches and invalidates on config or source changes", async () => {
+  const cwd = await repository();
+  const path = await config(cwd, { semantic: { enabled: true } });
+  const hook = await preload(
+    cwd,
+    `globalThis.fetch = async () => new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{role:'assistant',content:'[]'}}]}),{status:200});`,
+  );
+  const cache = join(cwd, "cache");
+  const review = async (hit: boolean) => {
+    const result = await run(
+      cwd,
+      "json",
+      ["--cache-dir", cache, "--config", path],
+      hook,
+    );
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(result.stderr.includes("semantic-cache-hit")).toBe(hit);
+  };
+  await review(false);
+  await review(true);
+  await review(true);
+  const [name] = await (await import("node:fs/promises")).readdir(cache);
+  expect(name).toMatch(/^[a-f0-9]{64}$/);
+  await writeFile(join(cache, name), "corrupt");
+  await review(false);
+  await config(cwd, { semantic: { enabled: true, model: "new-model" } });
+  await review(false);
+  await writeFile(join(cwd, "中文 %.ts"), "export const changed=2;");
+  await git(cwd, ["add", "中文 %.ts"]);
+  await review(false);
+}, 20000);
 const cli = resolve("dist/app/cli/main.js");
 const roots: string[] = [];
 const git = (cwd: string, args: string[]) => execa("git", args, { cwd });
@@ -77,6 +107,98 @@ afterEach(async () => {
 });
 
 describe("built CLI policy gate", () => {
+  it("checks named import aliases against staged signatures only", async () => {
+    const cwd = await repository(
+      "export function save(x:string){}\n",
+      "api.ts",
+    );
+    await git(cwd, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-qm",
+      "base",
+    ]);
+    await writeFile(
+      join(cwd, "api.ts"),
+      "export function save(x:string,id:number){}\n",
+    );
+    await writeFile(
+      join(cwd, "consumer.ts"),
+      "import {save as store} from './api.js';\nstore('x');\nstore('x',2);\nfunction run(store:Function){store(1)}\n",
+    );
+    await git(cwd, ["add", "."]);
+    await writeFile(join(cwd, "api.ts"), "export function save(x:string){}\n");
+    const result = await run(cwd, "json", ["--impact"]);
+    expect(result.exitCode, result.stderr).toBe(0);
+    const items = JSON.parse(result.stdout).diagnostics.filter(
+      (d: { code: string }) => d.code === "argument-count-increased",
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0].message).toContain("consumer.ts:2");
+  }, 20000);
+  it.each([
+    ["eval(x);", "", 0, "resolved"],
+    ["eval(x);", "eval(x); // legacy", 0, "existing"],
+    ["eval(x);", "eval(user);", 1, "modified"],
+    ["eval(x);", "eval(x); eval(y);", 1, "uncertain"],
+    ["eval(x);", "JSON.parse(x);", 0, "resolved"],
+    ["const x=0;", "eval(x);", 1, "introduced"],
+    [
+      "const x=0;",
+      "function run(Function:(x:string)=>string){return Function('x')}",
+      0,
+      undefined,
+    ],
+  ] as const)(
+    "compares %s with %s",
+    async (before, after, code, risk) => {
+      const cwd = await repository(`${before}\n`, "a.ts");
+      await git(cwd, [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "base",
+      ]);
+      await writeFile(join(cwd, "a.ts"), after ? `${after}\n` : "");
+      await writeFile(join(cwd, "README.md"), "docs");
+      await git(cwd, ["add", "."]);
+      const result = await run(cwd, "json");
+      expect(result.exitCode, result.stderr).toBe(code);
+      const report = ReviewResultSchema.parse(JSON.parse(result.stdout));
+      expect(report.findings[0]?.risk).toBe(risk);
+      expect(report.coverage.totalFiles).toBe(1);
+    },
+    20000,
+  );
+  it("excludes pure renames and empty files without claiming review", async () => {
+    const cwd = await repository("export const x=1;\n", "a.ts");
+    await git(cwd, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-qm",
+      "base",
+    ]);
+    await git(cwd, ["mv", "a.ts", "b.ts"]);
+    await writeFile(join(cwd, "empty.ts"), "");
+    await git(cwd, ["add", "."]);
+    const result = await run(cwd, "json");
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout).coverage.totalFiles).toBe(0);
+  });
+  it("explains incorrect formats", async () => {
+    const result = await run(await repository(), "bad");
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("FORMAT_INVALID");
+  });
   it.each([
     ["return eval(userInput);", 1],
     ["return 2;", 0],
@@ -336,7 +458,8 @@ describe("built CLI policy gate", () => {
     await git(cwd, ["rm", "中文 %.ts"]);
     const result = await run(cwd, "sarif");
     const output = JSON.parse(result.stdout);
-    expect(result.exitCode).toBe(1);
+    expect(result.exitCode).toBe(0);
+    expect(output.runs[0].results[0].baselineState).toBe("absent");
     expect(output.runs[0].results[0]).not.toHaveProperty("locations");
     expect(output.runs[0].results[0].properties.baseAnchor.side).toBe("base");
     expect(validate(output)).toBe(true);

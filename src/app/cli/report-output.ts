@@ -1,3 +1,4 @@
+import { version } from "./utilities.js";
 import type { Writable } from "node:stream";
 import type { FileChange } from "../../domain/file-change.js";
 import type { ReviewResult } from "../../domain/review-result.js";
@@ -44,7 +45,7 @@ export async function emitReviewReport(
   );
   const payload =
     format === "sarif"
-      ? new SarifReporter({ knownSecrets }).render(result, changes)
+      ? new SarifReporter({ knownSecrets, version }).render(result, changes)
       : format === "json"
         ? `${JSON.stringify(safeTree(result, safety))}\n`
         : new TerminalReporter({ stdout, stderr, knownSecrets }).render(

@@ -17,6 +17,33 @@ export interface ProjectionOptions {
   maxNodes?: number;
 }
 
+// Only simple, explicit parameter bindings. Do not exempt globalThis.Function.
+function parameterShadowsFunction(call: Node) {
+  for (let owner = call.parent; owner; owner = owner.parent) {
+    if (
+      ![
+        "function_declaration",
+        "function_expression",
+        "method_definition",
+        "arrow_function",
+      ].includes(owner.type)
+    )
+      continue;
+    const body = owner.childForFieldName("body");
+    if (!body || call.startIndex < body.startIndex) continue;
+    if (owner.childForFieldName("parameter")?.text === "Function") return true;
+    if (
+      owner
+        .childForFieldName("parameters")
+        ?.namedChildren.some(
+          (p) => p?.childForFieldName("pattern")?.text === "Function",
+        )
+    )
+      return true;
+  }
+  return false;
+}
+
 function staticCallee(node: Node | null): string | null {
   if (!node) return null;
   if (node.type === "identifier") return node.text;
@@ -99,7 +126,12 @@ export function projectTree(
         );
         view.ruleSyntax = {
           kind: ruleKind,
-          callee: staticCallee(callee),
+          callee:
+            callee?.type === "identifier" &&
+            callee.text === "Function" &&
+            parameterShadowsFunction(node)
+              ? null
+              : staticCallee(callee),
         };
       }
       nodes.push(view);

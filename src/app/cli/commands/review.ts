@@ -5,7 +5,7 @@ import { OpenAICompatibleReviewer } from "../../../adapters/llm/openai-compatibl
 import { mapDecisionToExitCode } from "../../exit/local-exit-code-mapper.js";
 import { buildDebugContext, formatDebugContext } from "../debug-context.js";
 import { emitReviewReport, writeOutput } from "../report-output.js";
-import { loadReviewConfig } from "../review-config.js";
+import { loadReviewConfig, ReviewInputError } from "../review-config.js";
 import { runReviewPipeline } from "../review-pipeline.js";
 
 export function createReviewCommand(signal: AbortSignal): Command {
@@ -14,6 +14,15 @@ export function createReviewCommand(signal: AbortSignal): Command {
     .description(
       "Review staged changes or immutable PR commits with local policy",
     )
+    .option(
+      "--cache-dir <path>",
+      "Trusted local directory for clean semantic batch markers (staged only)",
+    )
+    .option(
+      "--impact",
+      "Check required parameter increases across changed TS files",
+    )
+    .option("--explain", "Explain policy decisions and coverage on stderr")
     .option("--staged", "Review the Git Index")
     .option("--base <sha>", "PR base SHA (verified against the Actions event)")
     .option("--head <sha>", "PR head SHA (verified against the Actions event)")
@@ -25,6 +34,9 @@ export function createReviewCommand(signal: AbortSignal): Command {
     .action(
       async (options: {
         staged?: boolean;
+        cacheDir?: string;
+        impact?: boolean;
+        explain?: boolean;
         base?: string;
         head?: string;
         debugContext?: boolean;
@@ -39,11 +51,17 @@ export function createReviewCommand(signal: AbortSignal): Command {
           (options.staged && prMode) ||
           (prMode && (!options.base || !options.head))
         )
-          throw new Error("Choose --staged or both --base and --head");
+          throw new ReviewInputError(
+            "MODE_INVALID",
+            "Choose --staged or both --base and --head",
+          );
         if (options.debugContext && options.debugChanges)
-          throw new Error("Conflicting debug modes");
+          throw new ReviewInputError("MODE_INVALID", "Conflicting debug modes");
         if ((options.debugContext || options.debugChanges) && options.config)
-          throw new Error("Debug mode does not evaluate policy configuration");
+          throw new ReviewInputError(
+            "MODE_INVALID",
+            "Debug mode does not evaluate policy configuration",
+          );
         const format =
           options.format ?? (options.debugChanges ? "json" : "text");
         if (
@@ -51,8 +69,21 @@ export function createReviewCommand(signal: AbortSignal): Command {
           (options.debugChanges && format !== "json") ||
           (options.debugContext && format === "sarif")
         )
-          throw new Error("Unsupported output format");
+          throw new ReviewInputError(
+            "FORMAT_INVALID",
+            "Unsupported output format. Use text, json or sarif.",
+          );
         const config = await loadReviewConfig(options.config);
+        if (
+          options.cacheDir &&
+          (prMode ||
+            !config.semantic.enabled ||
+            !process.env.OPENAI_API_KEY?.trim())
+        )
+          throw new ReviewInputError(
+            "CACHE_MODE",
+            "Use --cache-dir with staged semantic review and credentials only.",
+          );
         const source = prMode ? new PullRequestGitChangeSource() : undefined;
         const staged = source
           ? {
@@ -116,7 +147,26 @@ export function createReviewCommand(signal: AbortSignal): Command {
           signal,
           semantic,
           semanticSkip,
+          options.cacheDir,
+          options.impact,
         );
+        if (options.explain) {
+          for (const trigger of result.decision.triggeredPolicies ?? []) {
+            result.diagnostics.push({
+              level: "info",
+              code: trigger.policy,
+              path: null,
+              message: `${trigger.effect} ${trigger.ruleId ?? "coverage"}: ${trigger.reason}`,
+            });
+          }
+          if (!result.decision.triggeredPolicies?.length)
+            result.diagnostics.push({
+              level: "info",
+              code: "policy",
+              message: "No blocking policy matched",
+              path: null,
+            });
+        }
         await emitReviewReport(
           result,
           staged.changes,

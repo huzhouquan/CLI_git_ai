@@ -1,0 +1,110 @@
+{
+  "before": {
+    "platform": "win32",
+    "node": "v24.18.0",
+    "git": "git version 2.47.0.windows.2",
+    "repeats": 3,
+    "results": [
+      {
+        "count": 1,
+        "times": [827, 759, 730],
+        "medianMs": 759,
+        "p95Ms": 827,
+        "gitStarts": 7
+      },
+      {
+        "count": 10,
+        "times": [2347, 2407, 2677],
+        "medianMs": 2407,
+        "p95Ms": 2677,
+        "gitStarts": 34
+      },
+      {
+        "count": 50,
+        "times": [7304, 8207, 9277],
+        "medianMs": 8207,
+        "p95Ms": 9277,
+        "gitStarts": 154
+      },
+      {
+        "count": 100,
+        "times": [18246, 18932, 17682],
+        "medianMs": 18246,
+        "p95Ms": 18932,
+        "gitStarts": 304
+      }
+    ]
+  },
+  "after": {
+    "platform": "win32",
+    "node": "v24.18.0",
+    "git": "git version 2.47.0.windows.2",
+    "repeats": 3,
+    "results": [
+      {
+        "count": 1,
+        "times": [2250, 1624, 1075],
+        "medianMs": 1624,
+        "p95Ms": 2250,
+        "gitStarts": 7
+      },
+      {
+        "count": 10,
+        "times": [1043, 992, 1230],
+        "medianMs": 1043,
+        "p95Ms": 1230,
+        "gitStarts": 7
+      },
+      {
+        "count": 50,
+        "times": [1415, 1146, 1405],
+        "medianMs": 1405,
+        "p95Ms": 1415,
+        "gitStarts": 7
+      },
+      {
+        "count": 100,
+        "times": [1315, 1165, 1096],
+        "medianMs": 1165,
+        "p95Ms": 1315,
+        "gitStarts": 7
+      }
+    ]
+  },
+  "idle": {
+    "platform": "win32",
+    "node": "v24.18.0",
+    "git": "git version 2.47.0.windows.2",
+    "repeats": 3,
+    "results": [
+      {
+        "count": 1,
+        "times": [1329, 1577, 1220],
+        "medianMs": 1329,
+        "p95Ms": 1577,
+        "gitStarts": 7
+      },
+      {
+        "count": 10,
+        "times": [1394, 1940, 1705],
+        "medianMs": 1705,
+        "p95Ms": 1940,
+        "gitStarts": 7
+      },
+      {
+        "count": 50,
+        "times": [895, 1086, 914],
+        "medianMs": 914,
+        "p95Ms": 1086,
+        "gitStarts": 7
+      },
+      {
+        "count": 100,
+        "times": [1061, 824, 902],
+        "medianMs": 902,
+        "p95Ms": 1061,
+        "gitStarts": 7
+      }
+    ]
+  }
+}

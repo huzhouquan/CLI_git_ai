@@ -5,7 +5,30 @@ import { execa } from "execa";
 import { afterEach, describe, expect, it } from "vitest";
 import { FileChangeSchema } from "../../../src/domain/file-change.js";
 import { StagedGitChangeSource } from "../../../src/adapters/input/git/staged-git-change-source.js";
-
+it("aligns file-to-directory replacements and repeated blobs while skipping oversized input", async () => {
+  const dir = await repository();
+  await writeFile(join(dir, "old.ts"), "old");
+  await git(dir, ["add", "."]);
+  await git(dir, ["commit", "-qm", "base"]);
+  await rm(join(dir, "old.ts"));
+  await (await import("node:fs/promises")).mkdir(join(dir, "old.ts"));
+  for (const p of ["old.ts/a.ts", "中文.ts"])
+    await writeFile(join(dir, p), "const x=1;\n");
+  await writeFile(join(dir, "b.ts"), "x".repeat(80));
+  await git(dir, ["add", "."]);
+  const { changes, diagnostics } =
+    await new StagedGitChangeSource().collectStagedChanges({
+      cwd: dir,
+      maxBlobBytes: 30,
+    });
+  expect(changes.map((c) => c.targetPath)).toEqual([
+    null,
+    "old.ts/a.ts",
+    "中文.ts",
+  ]);
+  expect(changes[1].target?.revisionId).toBe(changes[2].target?.revisionId);
+  expect(diagnostics).toEqual([{ path: "b.ts", reason: "blob-too-large" }]);
+});
 const cli = resolve("dist/app/cli/main.js");
 const dirs: string[] = [];
 async function repository(init = true): Promise<string> {

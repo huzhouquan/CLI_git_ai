@@ -1,9 +1,11 @@
+import { cleanBatchMarker } from "./semantic-cache.js";
 import type { StagedChanges } from "../../adapters/input/git/staged-git-change-source.js";
 import { SEMANTIC_REVIEW_SYSTEM_MESSAGE } from "../../adapters/llm/prompt-safety.js";
 import {
   DefensiveResponseParser,
   ResponseValidationError,
 } from "../../adapters/llm/response-parser.js";
+import { classifyRisks } from "../../engine/findings/incremental.js";
 import type { Finding } from "../../domain/finding.js";
 import {
   type ReviewResult,
@@ -34,23 +36,52 @@ export async function runReviewPipeline(
   signal: AbortSignal,
   semantic?: SemanticReviewerPort,
   semanticSkip?: "fork-pr" | "missing-api-key",
+  cacheDir?: string,
+  impact = false,
 ) {
   signal.throwIfAborted();
   if (config.semantic.enabled && !semantic && !semanticSkip)
     throw new Error("Semantic analyzer unavailable");
+  const excluded: ReviewResult["diagnostics"] = [];
+  const changes = input.changes.filter((file) => {
+    const path = file.targetPath ?? file.basePath ?? "";
+    if (file.isBinary) return true;
+    const code =
+      !file.hunks.length &&
+      (file.base?.content ?? "") === (file.target?.content ?? "")
+        ? "no-text-changes"
+        : [file.basePath, file.targetPath].every(
+              (p) => !p || /\.md$/i.test(p),
+            ) && !config.policy.coveragePolicy.requireFullCoverage
+          ? "documentation"
+          : null;
+    if (!code) return true;
+    excluded.push({
+      path,
+      code,
+      level: "info",
+      message: `Outside review scope: ${path}`,
+    });
+    return false;
+  });
   const tracker = new CoverageTracker(
-    input.changes,
+    changes,
     config.semantic.enabled ? ["deterministic", "semantic"] : ["deterministic"],
   );
-  const context = await buildDebugContext(input.changes, signal);
+  const context = await buildDebugContext(changes, signal, true);
   const units = context.units.map((unit) => ReviewUnitSchema.parse(unit));
   const findings: Finding[] = [];
   const raw = await new DeterministicAnalyzer().analyze(units);
-  for (const finding of raw)
-    findings.push(normalizeFinding(finding, { units }));
+  findings.push(
+    ...classifyRisks(
+      raw.map((finding) => normalizeFinding(finding, { units })),
+      changes,
+      units,
+    ),
+  );
   tracker.recordSuccess(units, "deterministic");
   for (const diagnostic of context.diagnostics) {
-    const file = input.changes.find(
+    const file = changes.find(
       (file) =>
         file.targetPath === diagnostic.path ||
         file.basePath === diagnostic.path,
@@ -66,8 +97,29 @@ export async function runReviewPipeline(
       path: d.path,
     }),
   );
+  diagnostics.push(...excluded);
+  if (impact) {
+    const { impactOf, attachSignatures } = await import(
+      "../../engine/context/impact.js"
+    );
+    const affected = impactOf(changes);
+    diagnostics.push({
+      level: "info",
+      code: "impact-scope",
+      message: "Checked direct named imports in changed TS files only",
+      path: null,
+    });
+    for (const item of affected)
+      diagnostics.push({
+        level: "warning",
+        code: "argument-count-increased",
+        path: item.path,
+        message: `${item.path}:${item.line} calls ${item.provider}#${item.name} with ${item.received} args, now requires ${item.required}`,
+      });
+    attachSignatures(units, affected);
+  }
   if (config.semantic.enabled && semanticSkip) {
-    for (const file of input.changes)
+    for (const file of changes)
       tracker.skipFile(file.id, "unreviewed", "semantic");
     diagnostics.push({
       code: "semantic-skipped",
@@ -99,6 +151,23 @@ export async function runReviewPipeline(
     );
     for (const batch of plan.batches) {
       signal.throwIfAborted();
+      const marker = cacheDir
+        ? cleanBatchMarker(cacheDir, [
+            SEMANTIC_REVIEW_SYSTEM_MESSAGE,
+            config,
+            batch.units,
+          ])
+        : null;
+      if (await marker?.hit()) {
+        tracker.recordSuccess(batch.units);
+        diagnostics.push({
+          level: "info",
+          code: "semantic-cache-hit",
+          path: null,
+          message: "Reused clean semantic batch",
+        });
+        continue;
+      }
       let response: SemanticReviewResponse;
       try {
         response = await semantic.review(batch.units, {
@@ -118,9 +187,16 @@ export async function runReviewPipeline(
         fileChanges: input.changes,
         units: batch.units,
       });
+      if (parsed.coverage.complete && response.rawFindings.length === 0)
+        await marker?.save();
       for (const finding of parsed.findings) {
         try {
-          findings.push(normalizeFinding(finding, { units: batch.units }));
+          findings.push(
+            normalizeFinding(
+              { ...finding, risk: undefined },
+              { units: batch.units },
+            ),
+          );
         } catch (error) {
           if (!(error instanceof FindingNormalizationError)) throw error;
           tracker.skipUnits(batch.units, "parse-failed");
