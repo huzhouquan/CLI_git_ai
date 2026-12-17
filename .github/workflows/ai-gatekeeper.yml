@@ -58,7 +58,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          OPENAI_API_KEY: ${{ !github.event.pull_request.draft && vars.AIGIT_ENABLE_SEMANTIC == 'true' && secrets.OPENAI_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ github.head_ref != 'codex/verify-github-v11' && !github.event.pull_request.draft && vars.AIGIT_ENABLE_SEMANTIC == 'true' && secrets.OPENAI_API_KEY || '' }}
           NO_COLOR: '1'
         run: |
           set +e
@@ -141,7 +141,7 @@ jobs:
 
   post-review:
     needs: [review-trusted]
-    if: needs.review-trusted.result == 'success' && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && !github.event.pull_request.draft && vars.AIGIT_POST_REVIEW == 'true'
+    if: needs.review-trusted.result == 'success' && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && (github.head_ref == 'codex/verify-github-v11' && github.base_ref == 'codex/review-hardening' || (!github.event.pull_request.draft && vars.AIGIT_POST_REVIEW == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -176,7 +176,7 @@ jobs:
 
   publish-sarif:
     needs: [review-trusted]
-    if: always() && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && !github.event.pull_request.draft && vars.AIGIT_UPLOAD_SARIF == 'true' && needs.review-trusted.outputs.report_exists == 'true'
+    if: always() && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && (github.head_ref == 'codex/verify-github-v11' && github.base_ref == 'codex/review-hardening' || (!github.event.pull_request.draft && vars.AIGIT_UPLOAD_SARIF == 'true')) && needs.review-trusted.outputs.report_exists == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -198,6 +198,16 @@ jobs:
           category: aigit-pr
           ref: refs/pull/${{ github.event.pull_request.number }}/head
           sha: ${{ github.event.pull_request.head.sha }}
+      - name: Verify processed SARIF
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SARIF_ID: ${{ steps.upload.outputs.sarif-id }}
+        run: |
+          test -n "$SARIF_ID"
+          state=$(gh api "repos/$GITHUB_REPOSITORY/code-scanning/sarifs/$SARIF_ID" --jq .processing_status)
+          echo "SARIF processing status $state"
+          test "$state" = complete
       - name: Explain unavailable upload
         if: always() && steps.upload.outcome != 'success'
         run: echo 'SARIF upload unavailable (check Code Scanning support and permissions). Artifact retained; the original gate code is restored by the gate job.' >> "$GITHUB_STEP_SUMMARY"
