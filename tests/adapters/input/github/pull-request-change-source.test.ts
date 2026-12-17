@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type BlobReader,
@@ -552,11 +552,11 @@ describe("PullRequestGitChangeSource", () => {
     const changes: FileChange[] = await source.collectChanges(input());
 
     expect(FileChangeSchema.array().parse(changes)).toHaveLength(4);
-    expect(calls[0]?.options.cwd).toBe("D:\\checkout");
+    expect(calls[0]?.options.cwd).toBe(resolve("D:\\checkout"));
     expect(
       calls
         .slice(1)
-        .every(({ options }) => options.cwd === "D:\\repos\\project"),
+        .every(({ options }) => options.cwd === resolve("D:\\repos\\project")),
     ).toBe(true);
   });
 });
