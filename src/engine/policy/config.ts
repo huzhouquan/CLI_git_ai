@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RepositoryPathSchema } from "../../domain/repository-path.js";
 import { FindingSeveritySchema } from "../../domain/finding.js";
 
 const ruleIds = z
@@ -14,6 +15,15 @@ export const PolicyConfigSchema = z.strictObject({
   minConfidenceToBlock: z.number().finite().min(0).max(1).default(0.8),
   blockedRuleIds: ruleIds,
   ignoredRuleIds: ruleIds,
+  exemptions: z
+    .array(
+      z.strictObject({
+        path: RepositoryPathSchema,
+        ruleId: z.string().min(1),
+        reason: z.string().trim().min(1).max(200),
+      }),
+    )
+    .default([]),
   coveragePolicy: z
     .strictObject({
       requireFullCoverage: z.boolean().default(false),
@@ -31,6 +41,9 @@ function preset(input: PolicyConfigInput) {
   return Object.freeze({
     ...config,
     blockedRuleIds: Object.freeze(config.blockedRuleIds),
+    exemptions: Object.freeze(
+      config.exemptions.map((entry) => Object.freeze(entry)),
+    ),
     ignoredRuleIds: Object.freeze(config.ignoredRuleIds),
     coveragePolicy: Object.freeze(config.coveragePolicy),
   });

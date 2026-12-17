@@ -82,8 +82,8 @@ head 校验；Workflow Command 文本必须编码 `%`、CR、LF、冒号和逗�
 ## 验收范围
 
 已完成离线 YAML 权限/凭据契约、实际 Bash 退出码恢复和临时 Git PR 集成
-测试。**尚未完成真实 GitHub Actions 可信 PR / Fork PR dry run 或 Code
-Scanning 导入**：当前工作区没有 `.git`/remote 或指定的测试仓库。
+测试。同仓草稿 PR 禁用模型密钥与 Code Scanning 发布，请以检查记录为准。
+尚未完成真实 GitHub Actions Fork PR dry run 或 Code Scanning 导入。
 需要记录运行 URL、base/head SHA、事件、有效权限、0/1/2、Fork 的无 Secret
 证据与 SARIF 导入结果之后，才能勾选平台验收。Ubuntu 模板不等于 Linux
 实机测试通过。详细模板说明见 [github-actions.md](github-actions.md)。

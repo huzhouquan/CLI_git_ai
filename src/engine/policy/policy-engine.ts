@@ -99,6 +99,9 @@ export function evaluateGate(
   };
   for (const finding of validated.data) {
     counts[finding.severity]++;
+    const exemption = policy.exemptions.find(
+      (e) => e.path === finding.location?.path && e.ruleId === finding.ruleId,
+    );
     if (ignored.has(finding.ruleId))
       record(
         "ignored-rule",
@@ -113,6 +116,8 @@ export function evaluateGate(
         "Rule explicitly blocked regardless of severity or confidence",
         finding,
       );
+    else if (exemption)
+      record("ignored-rule", "ignore", exemption.reason, finding);
     else if (
       finding.source === "deterministic" &&
       (finding.risk === "existing" || finding.risk === "resolved")

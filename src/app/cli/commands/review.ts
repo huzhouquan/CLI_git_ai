@@ -22,6 +22,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
       "--impact",
       "Check required parameter increases across changed TS files",
     )
+    .option("--explain", "Explain policy decisions and coverage on stderr")
     .option("--staged", "Review the Git Index")
     .option("--base <sha>", "PR base SHA (verified against the Actions event)")
     .option("--head <sha>", "PR head SHA (verified against the Actions event)")
@@ -35,6 +36,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
         staged?: boolean;
         cacheDir?: string;
         impact?: boolean;
+        explain?: boolean;
         base?: string;
         head?: string;
         debugContext?: boolean;
@@ -148,6 +150,23 @@ export function createReviewCommand(signal: AbortSignal): Command {
           options.cacheDir,
           options.impact,
         );
+        if (options.explain) {
+          for (const trigger of result.decision.triggeredPolicies ?? []) {
+            result.diagnostics.push({
+              level: "info",
+              code: trigger.policy,
+              path: null,
+              message: `${trigger.effect} ${trigger.ruleId ?? "coverage"}: ${trigger.reason}`,
+            });
+          }
+          if (!result.decision.triggeredPolicies?.length)
+            result.diagnostics.push({
+              level: "info",
+              code: "policy",
+              message: "No blocking policy matched",
+              path: null,
+            });
+        }
         await emitReviewReport(
           result,
           staged.changes,

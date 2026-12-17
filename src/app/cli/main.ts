@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { registerUtilities, version } from "./utilities.js";
 import { pathToFileURL } from "node:url";
 import { Command, CommanderError } from "commander";
 import { GitExecutionError } from "../../adapters/input/git/git-executor.js";
@@ -21,14 +22,16 @@ async function main(): Promise<void> {
   process.once("SIGTERM", cancel);
   const program = new Command()
     .name("aigit")
+    .version(version)
     .description(
       "Review staged or PR changes with deterministic local policy gates",
     )
     .exitOverride();
   program.configureOutput({
     writeErr: (text) => process.stderr.write(text),
-    writeOut: (text) => process.stderr.write(text),
+    writeOut: (text) => process.stdout.write(text),
   });
+  registerUtilities(program);
   program.addCommand(createReviewCommand(controller.signal));
   try {
     await program.parseAsync(process.argv);

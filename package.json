@@ -1,6 +1,6 @@
 {
   "name": "aigit",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Deterministic policy gates for staged and pull-request code review",
   "license": "MIT",
@@ -26,7 +26,8 @@
   },
   "files": [
     "dist",
-    "docs",
+    "docs/*.md",
+    "CHANGELOG.md",
     "config",
     ".github/workflows/ai-gatekeeper.yml",
     ".env.example",

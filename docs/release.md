@@ -1,4 +1,8 @@
-# 发布候选验收记录
+# 发布核验
+
+当前版本见 [CHANGELOG](../CHANGELOG.md)。先构建再运行测试，下面的版本号和统计保留作历史基线。
+
+## 0.1.0 历史记录
 
 状态：任务 5.5 文档与本地发布验收通过（2026-10-02）；外部平台项仍待验收。
 版本 `aigit@0.1.0`，包仍为 `private: true`，未执行 npm 发布或 GitHub 写入。
@@ -59,4 +63,4 @@ block=1、hard failure=2、JSON/SARIF 可解析以及 WASM/第三方许可证存
 
 以上不以文档或 Mock 测试替代，不自动勾选。平台验证需要指定测试仓库、
 相应权限及运行证据；跨平台验证需要对应 runner。演示与答辩脚本见
-[demo.md](demo.md)、[interview.md](interview.md)。
+[demo.md](demo.md)、[路线图](roadmap.md)。
