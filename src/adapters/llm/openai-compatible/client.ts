@@ -2,6 +2,7 @@ import pLimit, { type LimitFunction } from "p-limit";
 import pRetry from "p-retry";
 import type { FileChange } from "../../../domain/file-change.js";
 import type { ReviewUnit } from "../../../domain/review-unit.js";
+import { boundedText, redactMessages } from "./transport.js";
 import { serializeUntrustedJson } from "../../../domain/untrusted-json.js";
 import type { TokenCounterPort } from "../../../ports/token-counter.js";
 import {
@@ -64,6 +65,7 @@ function requestBody(
   model: string,
   temperature: number,
   maxCompletionTokens: number,
+  apiKey: string,
 ): string {
   return JSON.stringify({
     model,
@@ -72,7 +74,7 @@ function requestBody(
     max_completion_tokens: maxCompletionTokens,
     stream: false,
     n: 1,
-    messages,
+    messages: redactMessages(messages, apiKey),
   });
 }
 function combinedUsage(
@@ -323,6 +325,7 @@ export class OpenAICompatibleReviewer implements SemanticReviewerPort {
                   model,
                   temperature,
                   budget.maxOutputTokens,
+                  this.#config.apiKey,
                 );
                 const tokens = await withSignal(
                   Promise.resolve(budget.counter.countTokens(body)),
@@ -396,7 +399,13 @@ export class OpenAICompatibleReviewer implements SemanticReviewerPort {
     try {
       let body: string;
       try {
-        body = requestBody(messages, model, temperature, maxCompletionTokens);
+        body = requestBody(
+          messages,
+          model,
+          temperature,
+          maxCompletionTokens,
+          this.#config.apiKey,
+        );
       } catch {
         throw new InvalidModelResponseError("Invalid review request data");
       }
@@ -489,7 +498,7 @@ export class OpenAICompatibleReviewer implements SemanticReviewerPort {
       if ([400, 413, 422].includes(response.status)) {
         let details: unknown;
         try {
-          details = JSON.parse(await response.text());
+          details = JSON.parse(await boundedText(response, 65536, signal));
         } catch {
           /* Classify by status when error JSON is unusable. */
         }
@@ -527,8 +536,9 @@ export class OpenAICompatibleReviewer implements SemanticReviewerPort {
     }
     let text: string;
     try {
-      text = await response.text();
-    } catch {
+      text = await boundedText(response, 1048576, signal);
+    } catch (error) {
+      if (error instanceof InvalidModelResponseError) throw error;
       signal.throwIfAborted();
       throw new NetworkUnavailableError();
     }

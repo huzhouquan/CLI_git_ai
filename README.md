@@ -67,6 +67,8 @@ node dist/app/cli/main.js review --staged --debug-changes --format json
 
 `--debug-context` 展示原始 AST 闭包与 fallback；`--debug-changes` 展示 FileChange。两种 debug 模式不执行门禁，不能作为 CI 放行依据。普通 JSON 输出是 `schemaVersion: "1"` 的 ReviewResult；SARIF 为 2.1.0。支持 `--cwd <path>` 指定仓库，三种正常输出格式共用同一裁决。JSON/SARIF 只写 stdout，诊断写 stderr。
 
+模型请求只接受 HTTPS 或本机回环 HTTP。成功响应最多 1 MiB，错误详情最多 64 KiB。请求前清洗常见凭据和私钥，无法保证检测所有自定义格式。
+
 语义分析显式启用：
 
 ```sh
@@ -107,7 +109,7 @@ node dist/app/cli/main.js review --base "$BASE_SHA" --head "$HEAD_SHA" --cwd pr-
 
 仓库变量 `AIGIT_ENABLE_SEMANTIC=true` 显式启用可信 PR 的模型 Secret 注入；`AIGIT_UPLOAD_SARIF=true` 在仓库支持 Code Scanning 后启用独立发布 job，只有该 job 获得 security-events: write。SARIF artifact 即使阻断也保留；最终 `aigit gate` 等发布结束恢复原 0/1/2。Fork/缺密钥时跳过语义并记录 Coverage；CI 配置中的 fail-open 不会覆盖已有阻断 Finding。
 
-Workflow Commands / PR Review 回填适配器已提供离线测试与权限降级，但模板目前输出 SARIF 与 Job Summary，PR Review 发布需显式集成。草稿 PR 禁用密钥注入和 Code Scanning 上传。真实平台验收以 PR 检查为准，Fork 与 Code Scanning 需分别验证。
+仓库变量 `AIGIT_POST_REVIEW=true` 为非草稿的同仓 PR 启用独立的确定性审查评论。仅从可信 base 构建，并在发布前复核 PR head。发布失败不修改原门禁结论。草稿 PR 禁用密钥注入和 Code Scanning 上传。真实平台验收以 PR 检查为准，Fork 与 Code Scanning 需分别验证。
 
 ## 基准结果与限制
 

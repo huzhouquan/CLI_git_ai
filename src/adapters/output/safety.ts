@@ -41,10 +41,14 @@ export class ReportSafety {
       (a, b) => b.length - a.length || compare(a, b),
     );
   }
-  text(value: string): string {
+  redact(value: string): string {
     let result = stripVTControlCharacters(value);
     for (const secret of this.secrets)
       result = result.split(secret).join("[REDACTED]");
+    return result;
+  }
+  text(value: string): string {
+    const result = this.redact(value);
     // Prevent terminal control and bidi spoofing, while retaining intended newlines.
     return Array.from(result, (c) => {
       const code = c.codePointAt(0) ?? 0;

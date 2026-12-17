@@ -1,5 +1,6 @@
 name: AI Gatekeeper
 
+
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -137,6 +138,41 @@ jobs:
           path: ${{ runner.temp }}/aigit-report.sarif
           if-no-files-found: warn
           retention-days: 7
+
+  post-review:
+    needs: [review-trusted]
+    if: needs.review-trusted.result == 'success' && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.actor != 'dependabot[bot]' && !github.event.pull_request.draft && vars.AIGIT_POST_REVIEW == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-data
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.30.3 --ignore-scripts
+      - name: Build trusted base without credentials
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+      - name: Publish a fresh deterministic review
+        env:
+          AIGIT_REVIEW_TOKEN: ${{ github.token }}
+        run: node scripts/post-review.mjs
 
   publish-sarif:
     needs: [review-trusted]

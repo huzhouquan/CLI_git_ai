@@ -1,5 +1,7 @@
 # AI Git 审查与 CI 门禁 CLI 工具：研发任务跟踪
 
+> 历史快照。v1.0.0 已完成同仓 PR 和[三平台验证](https://github.com/huzhouquan/CLI_git_ai/actions/runs/50003059178)。早期 M1–M5 共用首个提交，无法独立重建各里程碑的依赖状态。后续验收以 [CHANGELOG](../../CHANGELOG.md) 为准。
+
 > 本文档是项目全周期的唯一任务跟踪入口。所有任务必须严格按里程碑顺序、按子任务编号单线推进。
 
 ## 状态与 Rules of Engagement
