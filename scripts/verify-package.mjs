@@ -71,6 +71,8 @@ const required = [
   "docs/data-model.md",
   "docs/ci-integration.md",
   "docs/benchmark.md",
+  "scripts/post-review.mjs",
+  "benchmarks/history/manifest.json",
   ".github/workflows/ai-gatekeeper.yml",
   ".env.example",
 ];

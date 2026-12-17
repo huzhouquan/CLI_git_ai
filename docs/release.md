@@ -1,6 +1,6 @@
 # 发布核验
 
-版本 `aigit@1.2.0`。仓库保留 `private: true`，未发布到 npm。各阶段实测与局限见 [CHANGELOG](../CHANGELOG.md)。
+版本 `aigit@1.3.0`。仓库保留 `private: true`，未发布到 npm。各阶段实测与局限见 [CHANGELOG](../CHANGELOG.md)。
 
 ## 平台证据
 
@@ -18,10 +18,11 @@ pnpm run lint
 pnpm run format:check
 pnpm run test --pool=threads --maxWorkers=2 --testTimeout=30000
 pnpm run benchmark:context
+pnpm run benchmark:semantic
 pnpm pack --pack-destination .tmp/release
-node scripts/verify-package.mjs --archive .tmp/release/aigit-1.0.0.tgz
+node scripts/verify-package.mjs --archive .tmp/release/aigit-1.3.0.tgz
 ```
 
 上下文实验依赖完整 Git 历史。打包核验需要 tar、pnpm 10.30.3 和锁文件所需的本地缓存。可通过 `--pnpm-path` 指定 pnpm.cjs，通过 `--store-dir` 指定缓存根目录。
 
-Windows x64、Node 24.18.0 本地全量通过 45 个文件、1084 项测试。核验器解包到带中文和空格的临时目录，用冻结的锁文件离线安装生产依赖，验证三份 WASM 和许可证，在新建的 Git 仓库运行 TS 与 TSX。正常提交返回 0，text、json、sarif 阻断均返回 1，非仓库返回 2。最后离线安装完整开发依赖。校验器输出包的 SHA-256 和文件统计。
+历史文件回放需要另行下载公开快照，详见[回放报告](history.md)。核验器解包到带中文和空格的临时目录，用冻结的锁文件离线安装生产依赖，验证三份 WASM 和许可证，在新建的 Git 仓库运行 TS 与 TSX。正常提交返回 0，text、json、sarif 阻断均返回 1，非仓库返回 2。最后离线安装完整开发依赖。校验器输出包的 SHA-256 和文件统计。

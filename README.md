@@ -9,7 +9,9 @@
 | 仅在完整单行调用后加行注释 | PASS | 两侧 AST 与原语句匹配 |
 | 多出一次调用，无法唯一匹配 | BLOCK | 不复用存量豁免 |
 
-[上手教程](docs/getting-started.md) · [版本实测](CHANGELOG.md) · [技术路线](docs/roadmap.md)
+[上手教程](docs/getting-started.md) · [版本实测](CHANGELOG.md) · [技术路线](docs/roadmap-v1.md) · [回放数据与方法](docs/history.md)
+
+在 VS Code、Angular、Next.js 的 12 组调试语句变更中，增量策略和仅看新增行都拦截 3 次新增、放行 9 次删除。在另外 7 个合成样本中，结构匹配避免了函数移动与格式调整引起的两次误拦。样本按变更类型挑选，结果只适用于这组回归测试。
 
 ## 快速体验
 

@@ -32,8 +32,9 @@ node dist/app/cli/main.js review --base "$BASE_SHA" --head "$HEAD_SHA" \
 | --- | --- | --- | --- | --- |
 | `review-trusted` | 同仓且非 Dependabot | `contents: read` | 显式启用时注入审查步骤 | 可信 base 锁文件键 |
 | `review-readonly` | Fork 或 Dependabot | `contents: read` | 不注入 Secret | 不读写共享缓存 |
-| `publish-sarif` | 同仓、非 Dependabot、显式启用且有报告 | `contents: read`、`security-events: write` | 无模型凭据 | 无 |
-| `gate` | `always()`，等待上述 Job | `{}` | 无 | 无 |
+| `post-review` | 同仓非草稿、非 Dependabot、显式启用 | `contents: read`、`pull-requests: write` | 无 | 无 |
+| `publish-sarif` | 同仓非草稿、非 Dependabot、显式启用且有报告 | `contents: read`、`security-events: write` | 无模型凭据 | 无 |
+| `gate` | `always()`，等待审查与 SARIF 作业 | `{}` | 无 | 无 |
 
 顶层 `permissions: {}`。第三方 Actions 均固定 40 位 commit SHA 并保留版本注释。
 审查 Job 限时 15 分钟。发布 Job 只消费同一次运行、同一 attempt 的具名报告

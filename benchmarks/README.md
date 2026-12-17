@@ -13,6 +13,10 @@ ordinary pnpm prints its own script banner. The runner itself emits only one JSO
 result on stdout. Configuration/input/output failure returns 2, a failed baseline
 returns 1 with the complete result, and a passing baseline returns 0.
 
+## Pinned external history and semantic replay
+
+See [methods and results](../docs/history.md). Only the explicit preparation command fetches public source snapshots. History replay and semantic replay run with network calls disabled. CI uses the synthetic semantic replay and requires no downloaded source.
+
 ## Dataset and matching
 
 `corpus/v1/dataset.json` contains **30 deliberately synthetic TypeScript fixtures**:

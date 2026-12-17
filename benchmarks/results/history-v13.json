@@ -1,0 +1,243 @@
+{
+  "mode": "offline",
+  "providerUsage": null,
+  "real": {
+    "targetOnly": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 9,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "baseline": {
+      "tp": 3,
+      "fp": 9,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1,
+      "fpr": 1,
+      "fnr": 0
+    },
+    "incremental": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 9,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "rows": [
+      {
+        "id": "129b72387a0e67f8c8586e9e11fdcf7fce63cd68",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      },
+      {
+        "id": "203601f0b5403b37f65fe8ad805761208b272c06",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      },
+      {
+        "id": "ff6e9b259c811bebfc8b5c549b0499260dcfec14",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved", "resolved"]
+      },
+      {
+        "id": "103394ee33a77b35d4d30951e2923efd1cf2075a",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      },
+      {
+        "id": "6794e9ab51a67f7ec94ca4f5d561092d0601f25f",
+        "expected": "block",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "block",
+        "exit": 1,
+        "risks": ["introduced"]
+      },
+      {
+        "id": "671efeaa221b48e49454bdfd6e38c85fab468bdb",
+        "expected": "block",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "block",
+        "exit": 1,
+        "risks": ["introduced", "introduced", "introduced", "introduced"]
+      },
+      {
+        "id": "fc36a4daba6de17abe84657f18a6ef6d590a4657",
+        "expected": "block",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "block",
+        "exit": 1,
+        "risks": ["introduced", "introduced"]
+      },
+      {
+        "id": "8e8c5524bb641dd14a7dd3ee551bee1fed866080",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      },
+      {
+        "id": "8414aa52b897033de5c764c0615de3e932185106",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved", "resolved", "resolved"]
+      },
+      {
+        "id": "cdbea3e7da38952a9e706270d8548139bbfe192f",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      },
+      {
+        "id": "ddc916ce74b1fd3e8435ab34fe66454b87265684",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved", "resolved", "resolved"]
+      },
+      {
+        "id": "85624d6164a043959ed5d29e94fce7207b15fbbb",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      }
+    ]
+  },
+  "synthetic": {
+    "targetOnly": {
+      "tp": 3,
+      "fp": 2,
+      "tn": 2,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1,
+      "fpr": 0.5,
+      "fnr": 0
+    },
+    "baseline": {
+      "tp": 3,
+      "fp": 3,
+      "tn": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1,
+      "fpr": 0.75,
+      "fnr": 0
+    },
+    "incremental": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "rows": [
+      {
+        "id": "add",
+        "expected": "block",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "block",
+        "exit": 1,
+        "risks": ["introduced"]
+      },
+      {
+        "id": "remove",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["resolved"]
+      },
+      {
+        "id": "string",
+        "expected": "pass",
+        "targetOnly": "pass",
+        "baseline": "pass",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": []
+      },
+      {
+        "id": "move",
+        "expected": "pass",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["existing"]
+      },
+      {
+        "id": "changed argument",
+        "expected": "block",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "block",
+        "exit": 1,
+        "risks": ["modified"]
+      },
+      {
+        "id": "duplicate",
+        "expected": "block",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "block",
+        "exit": 1,
+        "risks": ["introduced"]
+      },
+      {
+        "id": "format",
+        "expected": "pass",
+        "targetOnly": "block",
+        "baseline": "block",
+        "incremental": "pass",
+        "exit": 0,
+        "risks": ["existing"]
+      }
+    ]
+  }
+}

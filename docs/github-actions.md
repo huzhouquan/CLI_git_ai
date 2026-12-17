@@ -13,6 +13,7 @@ For other repositories, provision a separately pinned trusted tool distribution.
 | --- | --- | --- | --- |
 | review-trusted | Same-repository PR, excluding Dependabot | contents: read | Optional model secret in review step only; trusted pnpm store cache |
 | review-readonly | Fork or Dependabot PR | contents: read | No model secret; no shared dependency cache |
+| post-review | Trusted non-draft PR with AIGIT_POST_REVIEW=true | contents: read, pull-requests: write | Base script reruns deterministic review and verifies current head |
 | publish-sarif | Trusted PR with explicit upload opt-in and a report | contents: read, security-events: write | GitHub-managed token, no checkout or artifact execution |
 | gate | Always, after all preceding jobs | none | Restore original review code |
 
@@ -35,7 +36,7 @@ official repository tags; CodeQL's annotated tag uses the peeled commit SHA.
    targets Zhipu GLM-4-Flash; change model/baseURL in trusted JSON for another
    provider. Enable only after approving transmission of PR code to that provider.
 4. Optional Code Scanning: enable the repository feature/license as applicable,
-   then set `AIGIT_UPLOAD_SARIF=true`. No write job runs when disabled. Upload
+   then set `AIGIT_UPLOAD_SARIF=true`. This upload job is skipped when disabled. Upload
    permission/feature failures retain the artifact and add a summary explanation.
 5. Require **aigit gate** in branch protection. This is the final gate status;
    the review jobs intentionally capture 0/1/2 without stopping artifact upload.
@@ -87,9 +88,7 @@ boundaries, and execute the actual YAML Bash capture/restore scripts with simula
 repositories, disable all model networking, validate emitted SARIF against the
 local 2.1.0 schema and check fork/missing-key/fail-open/fail-closed/error paths.
 
-Live trusted-PR/Fork-PR Actions runs and Code Scanning import are not performed in
-this workspace: it has no `.git` metadata, remote or selected GitHub test repository.
-Offline acceptance does not claim platform acceptance. Deployment owners must
+[Same-repository runs](ci-integration.md) verified review posting and SARIF import. A real Fork PR remains pending. Deployment owners should
 record event, base/head SHA, effective permissions, final code, artifact identity
 and Code Scanning import outcome when running those platform checks.
 
@@ -120,4 +119,4 @@ pnpm run test
 
 The first format check found an indentation-only test change; it was formatted
 before the successful final checks. Automated tests made no real provider or
-GitHub API requests. The platform validation item remains unchecked in TASKS.md.
+GitHub API requests. Current platform evidence is recorded in [release notes](release.md).

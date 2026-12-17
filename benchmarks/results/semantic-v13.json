@@ -1,0 +1,34 @@
+{
+  "mode": "offline",
+  "providerUsage": null,
+  "rows": [
+    {
+      "name": "timeout",
+      "calls": 1,
+      "complete": false,
+      "diagnostics": ["required-analyzer-unavailable", "api-failure"],
+      "decision": "tool-error"
+    },
+    {
+      "name": "missing-usage",
+      "calls": 1,
+      "complete": true,
+      "diagnostics": [],
+      "decision": "pass"
+    },
+    {
+      "name": "cached",
+      "calls": 0,
+      "complete": true,
+      "diagnostics": ["semantic-cache-hit"],
+      "decision": "pass"
+    },
+    {
+      "name": "over-budget",
+      "calls": 0,
+      "complete": false,
+      "diagnostics": ["over-budget"],
+      "decision": "block"
+    }
+  ]
+}
