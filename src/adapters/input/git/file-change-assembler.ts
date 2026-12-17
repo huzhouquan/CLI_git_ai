@@ -456,7 +456,12 @@ export class GitBlobReader implements BlobReader {
     const frames: GitBatchFrame[] = [];
     let parseError: unknown;
     try {
-      await writeQueries(subprocess.stdin as unknown as Writable | null, oids);
+      // Drain stdout while feeding stdin so large batches cannot fill both pipes.
+      const writing = writeQueries(
+        subprocess.stdin as unknown as Writable | null,
+        oids,
+      );
+      void writing.catch(() => subprocess.kill());
       const stdout =
         subprocess.stdout as unknown as AsyncIterable<unknown> | null;
       if (stdout === null) {
@@ -468,6 +473,7 @@ export class GitBlobReader implements BlobReader {
       for await (const chunk of stdout) {
         frames.push(...parser.push(asBufferChunk(chunk)));
       }
+      await writing;
       parser.finish();
     } catch (error) {
       parseError = error;

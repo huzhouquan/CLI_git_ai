@@ -1,3 +1,4 @@
+import { cleanBatchMarker } from "./semantic-cache.js";
 import type { StagedChanges } from "../../adapters/input/git/staged-git-change-source.js";
 import { SEMANTIC_REVIEW_SYSTEM_MESSAGE } from "../../adapters/llm/prompt-safety.js";
 import {
@@ -35,6 +36,7 @@ export async function runReviewPipeline(
   signal: AbortSignal,
   semantic?: SemanticReviewerPort,
   semanticSkip?: "fork-pr" | "missing-api-key",
+  cacheDir?: string,
 ) {
   signal.throwIfAborted();
   if (config.semantic.enabled && !semantic && !semanticSkip)
@@ -128,6 +130,23 @@ export async function runReviewPipeline(
     );
     for (const batch of plan.batches) {
       signal.throwIfAborted();
+      const marker = cacheDir
+        ? cleanBatchMarker(cacheDir, [
+            SEMANTIC_REVIEW_SYSTEM_MESSAGE,
+            config,
+            batch.units,
+          ])
+        : null;
+      if (await marker?.hit()) {
+        tracker.recordSuccess(batch.units);
+        diagnostics.push({
+          level: "info",
+          code: "semantic-cache-hit",
+          path: null,
+          message: "Reused clean semantic batch",
+        });
+        continue;
+      }
       let response: SemanticReviewResponse;
       try {
         response = await semantic.review(batch.units, {
@@ -147,6 +166,8 @@ export async function runReviewPipeline(
         fileChanges: input.changes,
         units: batch.units,
       });
+      if (parsed.coverage.complete && response.rawFindings.length === 0)
+        await marker?.save();
       for (const finding of parsed.findings) {
         try {
           findings.push(

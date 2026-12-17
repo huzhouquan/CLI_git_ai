@@ -7,7 +7,37 @@ import { Ajv } from "ajv";
 import formatsModule from "ajv-formats";
 import { afterEach, describe, expect, it } from "vitest";
 import { ReviewResultSchema } from "../../../src/domain/review-result.js";
-
+it("reuses only clean validated semantic batches and invalidates on config or source changes", async () => {
+  const cwd = await repository();
+  const path = await config(cwd, { semantic: { enabled: true } });
+  const hook = await preload(
+    cwd,
+    `globalThis.fetch = async () => new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{role:'assistant',content:'[]'}}]}),{status:200});`,
+  );
+  const cache = join(cwd, "cache");
+  const review = async (hit: boolean) => {
+    const result = await run(
+      cwd,
+      "json",
+      ["--cache-dir", cache, "--config", path],
+      hook,
+    );
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(result.stderr.includes("semantic-cache-hit")).toBe(hit);
+  };
+  await review(false);
+  await review(true);
+  await review(true);
+  const [name] = await (await import("node:fs/promises")).readdir(cache);
+  expect(name).toMatch(/^[a-f0-9]{64}$/);
+  await writeFile(join(cache, name), "corrupt");
+  await review(false);
+  await config(cwd, { semantic: { enabled: true, model: "new-model" } });
+  await review(false);
+  await writeFile(join(cwd, "中文 %.ts"), "export const changed=2;");
+  await git(cwd, ["add", "中文 %.ts"]);
+  await review(false);
+}, 20000);
 const cli = resolve("dist/app/cli/main.js");
 const roots: string[] = [];
 const git = (cwd: string, args: string[]) => execa("git", args, { cwd });

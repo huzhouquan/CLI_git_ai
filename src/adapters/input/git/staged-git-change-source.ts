@@ -54,53 +54,69 @@ export class StagedGitChangeSource {
     );
     const changes: FileChange[] = [];
     const diagnostics: StagedDiagnostic[] = [];
+    const blobs = raw.filter(
+      (e) => e.oldMode !== "160000" && e.newMode !== "160000",
+    );
+    const objects = (entry: (typeof raw)[number]) => [
+      ...new Set(
+        [entry.oldOid, entry.newOid].filter((oid) => !/^0+$/.test(oid)),
+      ),
+    ];
+    const ids = [...new Set(blobs.flatMap(objects))];
+    const sizes = new Map<string, number>();
+    if (ids.length) {
+      const response = await this.git.execute(
+        ["cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)"],
+        {
+          ...options,
+          cwd: root,
+          input: `${ids.join("\n")}\n`,
+        },
+      );
+      const rows = response.stdout.trimEnd().split(/\r?\n/);
+      if (rows.length !== ids.length) throw Error("Missing Git size records");
+      rows.forEach((row, i) => {
+        const [oid, kind, size] = row.split(" ");
+        if (
+          oid !== ids[i] ||
+          kind !== "blob" ||
+          !/^\d+$/.test(size) ||
+          !Number.isSafeInteger(Number(size))
+        )
+          throw Error("Invalid Git size record");
+        sizes.set(oid, Number(size));
+      });
+    }
     let total = 0;
-    for (const entry of raw) {
-      if (options.signal?.aborted) throw new Error("Collection cancelled");
+    const excluded: string[] = [];
+    const selected = raw.filter((entry) => {
+      const path = entry.newPath ?? entry.oldPath ?? "";
       const paths = [
         ...new Set(
-          [entry.oldPath, entry.newPath].filter(
-            (path): path is string => path !== null,
-          ),
+          [entry.oldPath, entry.newPath].filter((p): p is string => p !== null),
         ),
       ];
-      for (const path of paths) RepositoryPathSchema.parse(path);
-      const path = entry.newPath ?? entry.oldPath ?? "";
-      if (entry.oldMode === "160000" || entry.newMode === "160000") {
-        diagnostics.push({ path, reason: "submodule" });
-        continue;
-      }
-      const sizes = await Promise.all(
-        [
-          ...new Set(
-            [entry.oldOid, entry.newOid].filter((oid) => !/^0+$/.test(oid)),
-          ),
-        ].map(async (oid) => {
-          const size = Number((await execute(["cat-file", "-s", oid])).trim());
-          if (!Number.isSafeInteger(size) || size < 0)
-            throw new Error("Invalid Git object size");
-          return size;
-        }),
-      );
+      for (const p of paths) RepositoryPathSchema.parse(p);
+      const skip = (reason: StagedDiagnostic["reason"]) => {
+        diagnostics.push({ path, reason });
+        excluded.push(...paths.map((p) => `:(exclude,literal)${p}`));
+        return false;
+      };
+      if (entry.oldMode === "160000" || entry.newMode === "160000")
+        return skip("submodule");
+      const bytes = objects(entry).map((oid) => sizes.get(oid) ?? Infinity);
       if (
-        sizes.some(
-          (size) => size > (options.maxBlobBytes ?? DEFAULT_BLOB_MAX_BYTES),
-        )
-      ) {
-        diagnostics.push({ path, reason: "blob-too-large" });
-        continue;
-      }
-      const bytes = sizes.reduce((sum, size) => sum + size, 0);
-      if (
-        total + bytes >
-        (options.maxTotalBytes ?? DEFAULT_TOTAL_BLOB_MAX_BYTES)
-      ) {
-        diagnostics.push({ path, reason: "total-size-limit" });
-        continue;
-      }
-      total += bytes;
+        bytes.some((n) => n > (options.maxBlobBytes ?? DEFAULT_BLOB_MAX_BYTES))
+      )
+        return skip("blob-too-large");
+      const sum = bytes.reduce((a, b) => a + b, 0);
+      if (total + sum > (options.maxTotalBytes ?? DEFAULT_TOTAL_BLOB_MAX_BYTES))
+        return skip("total-size-limit");
+      total += sum;
+      return true;
+    });
+    if (selected.length) {
       const patch = await execute([
-        "--literal-pathspecs",
         "diff",
         "--cached",
         "--patch",
@@ -111,16 +127,19 @@ export class StagedGitChangeSource {
         "--src-prefix=a/",
         "--dst-prefix=b/",
         "--",
-        ...paths,
+        ...excluded,
       ]);
-      const files = parsePatchFiles(patch);
       const assembled = await new FileChangeAssembler().assemble(
-        [entry],
-        files,
-        { ...options, cwd: root, indexFingerprint: async () => before },
+        selected,
+        parsePatchFiles(patch),
+        { ...options, cwd: root, indexFingerprint: () => before },
       );
       for (const change of assembled) {
-        if (change.isBinary) diagnostics.push({ path, reason: "binary" });
+        if (change.isBinary)
+          diagnostics.push({
+            path: change.targetPath ?? change.basePath ?? "",
+            reason: "binary",
+          });
         changes.push(change);
       }
     }

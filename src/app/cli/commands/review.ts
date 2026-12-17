@@ -14,6 +14,10 @@ export function createReviewCommand(signal: AbortSignal): Command {
     .description(
       "Review staged changes or immutable PR commits with local policy",
     )
+    .option(
+      "--cache-dir <path>",
+      "Trusted local directory for clean semantic batch markers (staged only)",
+    )
     .option("--staged", "Review the Git Index")
     .option("--base <sha>", "PR base SHA (verified against the Actions event)")
     .option("--head <sha>", "PR head SHA (verified against the Actions event)")
@@ -25,6 +29,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
     .action(
       async (options: {
         staged?: boolean;
+        cacheDir?: string;
         base?: string;
         head?: string;
         debugContext?: boolean;
@@ -62,6 +67,16 @@ export function createReviewCommand(signal: AbortSignal): Command {
             "Unsupported output format. Use text, json or sarif.",
           );
         const config = await loadReviewConfig(options.config);
+        if (
+          options.cacheDir &&
+          (prMode ||
+            !config.semantic.enabled ||
+            !process.env.OPENAI_API_KEY?.trim())
+        )
+          throw new ReviewInputError(
+            "CACHE_MODE",
+            "Use --cache-dir with staged semantic review and credentials only.",
+          );
         const source = prMode ? new PullRequestGitChangeSource() : undefined;
         const staged = source
           ? {
@@ -125,6 +140,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
           signal,
           semantic,
           semanticSkip,
+          options.cacheDir,
         );
         await emitReviewReport(
           result,

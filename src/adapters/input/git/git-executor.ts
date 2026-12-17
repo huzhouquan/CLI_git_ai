@@ -4,6 +4,7 @@ export const DEFAULT_GIT_TIMEOUT_MS = 30_000;
 export const DEFAULT_GIT_MAX_BUFFER_BYTES = 10 * 1024 * 1024;
 
 export interface GitExecuteOptions {
+  input?: string;
   cwd?: string;
   timeout?: number;
   maxBuffer?: number;
@@ -47,6 +48,7 @@ export class GitExecutionError extends Error {
 }
 
 export interface GitProcessOptions {
+  input?: string;
   cwd?: string;
   timeout: number;
   maxBuffer: number;
@@ -71,6 +73,7 @@ export type GitProcessRunner = (
 
 const runGitProcess: GitProcessRunner = async (file, args, options) =>
   execa(file, [...args], {
+    input: options.input,
     cwd: options.cwd,
     timeout: options.timeout,
     maxBuffer: options.maxBuffer,
@@ -125,6 +128,7 @@ export class GitExecutor {
     }
 
     const processOptions: GitProcessOptions = {
+      ...(options.input === undefined ? {} : { input: options.input }),
       cwd: options.cwd,
       timeout: options.timeout ?? DEFAULT_GIT_TIMEOUT_MS,
       maxBuffer: options.maxBuffer ?? DEFAULT_GIT_MAX_BUFFER_BYTES,
