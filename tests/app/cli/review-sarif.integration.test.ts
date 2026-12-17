@@ -107,6 +107,38 @@ afterEach(async () => {
 });
 
 describe("built CLI policy gate", () => {
+  it("checks named import aliases against staged signatures only", async () => {
+    const cwd = await repository(
+      "export function save(x:string){}\n",
+      "api.ts",
+    );
+    await git(cwd, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-qm",
+      "base",
+    ]);
+    await writeFile(
+      join(cwd, "api.ts"),
+      "export function save(x:string,id:number){}\n",
+    );
+    await writeFile(
+      join(cwd, "consumer.ts"),
+      "import {save as store} from './api.js';\nstore('x');\nstore('x',2);\nfunction run(store:Function){store(1)}\n",
+    );
+    await git(cwd, ["add", "."]);
+    await writeFile(join(cwd, "api.ts"), "export function save(x:string){}\n");
+    const result = await run(cwd, "json", ["--impact"]);
+    expect(result.exitCode, result.stderr).toBe(0);
+    const items = JSON.parse(result.stdout).diagnostics.filter(
+      (d: { code: string }) => d.code === "argument-count-increased",
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0].message).toContain("consumer.ts:2");
+  }, 20000);
   it.each([
     ["eval(x);", "", 0, "resolved"],
     ["eval(x);", "eval(x); // legacy", 0, "existing"],

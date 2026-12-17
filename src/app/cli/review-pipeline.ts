@@ -37,6 +37,7 @@ export async function runReviewPipeline(
   semantic?: SemanticReviewerPort,
   semanticSkip?: "fork-pr" | "missing-api-key",
   cacheDir?: string,
+  impact = false,
 ) {
   signal.throwIfAborted();
   if (config.semantic.enabled && !semantic && !semanticSkip)
@@ -97,6 +98,26 @@ export async function runReviewPipeline(
     }),
   );
   diagnostics.push(...excluded);
+  if (impact) {
+    const { impactOf, attachSignatures } = await import(
+      "../../engine/context/impact.js"
+    );
+    const affected = impactOf(changes);
+    diagnostics.push({
+      level: "info",
+      code: "impact-scope",
+      message: "Checked direct named imports in changed TS files only",
+      path: null,
+    });
+    for (const item of affected)
+      diagnostics.push({
+        level: "warning",
+        code: "argument-count-increased",
+        path: item.path,
+        message: `${item.path}:${item.line} calls ${item.provider}#${item.name} with ${item.received} args, now requires ${item.required}`,
+      });
+    attachSignatures(units, affected);
+  }
   if (config.semantic.enabled && semanticSkip) {
     for (const file of changes)
       tracker.skipFile(file.id, "unreviewed", "semantic");

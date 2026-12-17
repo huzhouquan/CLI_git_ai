@@ -18,6 +18,10 @@ export function createReviewCommand(signal: AbortSignal): Command {
       "--cache-dir <path>",
       "Trusted local directory for clean semantic batch markers (staged only)",
     )
+    .option(
+      "--impact",
+      "Check required parameter increases across changed TS files",
+    )
     .option("--staged", "Review the Git Index")
     .option("--base <sha>", "PR base SHA (verified against the Actions event)")
     .option("--head <sha>", "PR head SHA (verified against the Actions event)")
@@ -30,6 +34,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
       async (options: {
         staged?: boolean;
         cacheDir?: string;
+        impact?: boolean;
         base?: string;
         head?: string;
         debugContext?: boolean;
@@ -141,6 +146,7 @@ export function createReviewCommand(signal: AbortSignal): Command {
           semantic,
           semanticSkip,
           options.cacheDir,
+          options.impact,
         );
         await emitReviewReport(
           result,

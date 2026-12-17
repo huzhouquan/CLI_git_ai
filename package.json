@@ -1,6 +1,6 @@
 {
   "name": "aigit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Deterministic policy gates for staged and pull-request code review",
   "license": "MIT",
@@ -20,6 +20,7 @@
     "lint": "biome lint .",
     "format:check": "biome format .",
     "build": "tsc --project tsconfig.json && node scripts/copy-wasm.mjs",
+    "benchmark:context": "node benchmarks/context.mjs",
     "benchmark:staged": "node benchmarks/staged.mjs",
     "benchmark": "tsx benchmarks/runner.ts"
   },
@@ -43,6 +44,7 @@
     "parse-diff": "^0.11.1",
     "picocolors": "^1.1.1",
     "string-width": "7.2.0",
+    "typescript": "~5.9.3",
     "web-tree-sitter": "0.27.0",
     "zod": "^4.0.0"
   },
@@ -53,7 +55,6 @@
     "ajv": "8.17.1",
     "ajv-formats": "3.0.1",
     "tsx": "^4.20.0",
-    "typescript": "~5.9.3",
     "vitest": "^3.2.4",
     "yaml": "^2.9.1"
   }
